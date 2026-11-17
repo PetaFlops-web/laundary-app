@@ -1,0 +1,69 @@
+import { Navigate, createBrowserRouter } from 'react-router-dom'
+import { AdminLayout } from '../layouts/AdminLayout'
+import { CustomerLayout } from '../layouts/CustomerLayout'
+import { PublicLayout } from '../layouts/PublicLayout'
+import { AdminBookingDetailPage } from './admin/AdminBookingDetailPage'
+import { AdminBookingsPage } from './admin/AdminBookingsPage'
+import { AdminDashboardPage } from './AdminDashboardPage'
+import { BookingDetailPage } from './BookingDetailPage'
+import { BookingFormPage } from './BookingFormPage'
+import { BookingListPage } from './BookingListPage'
+import { HomePage } from './HomePage'
+import { KontakPage } from './KontakPage'
+import { LayananPage } from './LayananPage'
+import { LoginPage } from './LoginPage'
+import { ProfilPage } from './ProfilPage'
+import { RegisterPage } from './RegisterPage'
+import { RequireAuth, RequireRole } from './guards'
+
+export const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <PublicLayout />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: 'layanan', element: <LayananPage /> },
+      { path: 'kontak', element: <KontakPage /> },
+    ],
+  },
+  {
+    path: '/login',
+    element: <LoginPage />,
+  },
+  {
+    path: '/register',
+    element: <RegisterPage />,
+  },
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <CustomerLayout />,
+        children: [
+          { path: 'profil', element: <ProfilPage /> },
+          { path: 'booking', element: <BookingListPage /> },
+          { path: 'booking/baru', element: <BookingFormPage /> },
+          { path: 'booking/:id', element: <BookingDetailPage /> },
+        ],
+      },
+    ],
+  },
+  {
+    path: '/admin',
+    element: <RequireRole role="ADMIN" />,
+    children: [
+      {
+        element: <AdminLayout />,
+        children: [
+          { path: 'dashboard', element: <AdminDashboardPage /> },
+          { path: 'bookings', element: <AdminBookingsPage /> },
+          { path: 'bookings/:id', element: <AdminBookingDetailPage /> },
+        ],
+      },
+    ],
+  },
+  {
+    path: '*',
+    element: <Navigate to="/" replace />,
+  },
+])

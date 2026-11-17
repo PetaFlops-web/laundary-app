@@ -1,0 +1,11 @@
+# ── Hermes / agent-local (JANGAN pernah di-commit) ──────────────────
+.hermes/
+.agents/
+
+# ── Dokumen internal (tidak untuk repo) ─────────────────────────────
+# Backend sudah punya backend/.gitignore sendiri (docs/ + AGENT.md)
+frontend/docs/
+
+# ── OS / editor ─────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
