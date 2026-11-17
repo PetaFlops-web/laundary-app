@@ -16,6 +16,7 @@ export function Button({
   variant = 'primary',
   size = 'md',
   isLoading = false,
+  type = 'button',
   leftIcon,
   rightIcon,
   children,
@@ -48,6 +49,7 @@ export function Button({
   return (
     <button
       ref={ref}
+      type={type}
       disabled={disabled || isLoading}
       aria-busy={isLoading}
       className={cn(baseStyles, variants[variant], sizes[size], className)}

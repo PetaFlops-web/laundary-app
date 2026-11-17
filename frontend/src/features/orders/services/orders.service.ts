@@ -67,4 +67,35 @@ export const ordersService = {
 
     return response.data
   },
+
+  // ─── Pengingat (FR-37, FR-38) ─────────────────────────────────────
+  /** GET /admin/orders/reminders — pesanan menunggu bayar melewati batas hari. */
+  async listPaymentReminders(): Promise<Order[]> {
+    const response = await api.get<Order[]>('/admin/orders/reminders')
+
+    return response.data
+  },
+
+  /** GET /admin/orders/self-pickup-reminders — selesai belum diambil. */
+  async listSelfPickupReminders(): Promise<Order[]> {
+    const response = await api.get<Order[]>('/admin/orders/self-pickup-reminders')
+
+    return response.data
+  },
+
+  /** GET /admin/orders/:id/reminder-link — tautan wa.me pengingat pembayaran. */
+  async getPaymentReminderLink(id: string): Promise<{ link: string }> {
+    const response = await api.get<{ link: string }>(`/admin/orders/${id}/reminder-link`)
+
+    return response.data
+  },
+
+  /** GET /admin/orders/:id/self-pickup-reminder-link — tautan wa.me ambil cucian. */
+  async getSelfPickupReminderLink(id: string): Promise<{ link: string }> {
+    const response = await api.get<{ link: string }>(
+      `/admin/orders/${id}/self-pickup-reminder-link`,
+    )
+
+    return response.data
+  },
 }

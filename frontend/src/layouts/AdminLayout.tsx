@@ -15,6 +15,9 @@ const ADMIN_NAV: AdminNavItem[] = [
   { to: '/admin/bookings', label: 'Booking' },
   { to: '/admin/orders', label: 'Pesanan' },
   { to: '/admin/payments', label: 'Pembayaran' },
+  { to: '/admin/chat', label: 'Chat' },
+  { to: '/admin/reminders', label: 'Pengingat' },
+  { to: '/admin/users', label: 'Pengguna' },
   { to: '/admin/services', label: 'Layanan' },
   { to: '/admin/settings', label: 'Pengaturan' },
 ]

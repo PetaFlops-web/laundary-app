@@ -2,6 +2,7 @@ import { LogOut, Menu, Shirt, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
+import { ChatWidget } from '../features/chat/components/ChatWidget'
 import { useAuthStore } from '../features/auth/hooks/useAuthStore'
 import { authService } from '../features/auth/services/auth.service'
 import { cn } from '../utils/cn'
@@ -203,6 +204,8 @@ export function PublicLayout() {
           &copy; {new Date().getFullYear()} Achilla Laundry
         </div>
       </footer>
+
+      {isAuthenticated && user?.role === 'CUSTOMER' && <ChatWidget />}
     </div>
   )
 }

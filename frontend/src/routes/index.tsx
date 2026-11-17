@@ -4,11 +4,14 @@ import { CustomerLayout } from '../layouts/CustomerLayout'
 import { PublicLayout } from '../layouts/PublicLayout'
 import { AdminBookingDetailPage } from './admin/AdminBookingDetailPage'
 import { AdminBookingsPage } from './admin/AdminBookingsPage'
+import { AdminChatPage } from './admin/AdminChatPage'
 import { AdminOrderDetailPage } from './admin/AdminOrderDetailPage'
 import { AdminOrdersPage } from './admin/AdminOrdersPage'
 import { AdminPaymentsPage } from './admin/AdminPaymentsPage'
+import { AdminRemindersPage } from './admin/AdminRemindersPage'
 import { AdminServicesPage } from './admin/AdminServicesPage'
 import { AdminSettingsPage } from './admin/AdminSettingsPage'
+import { AdminUsersPage } from './admin/AdminUsersPage'
 import { AdminDashboardPage } from './AdminDashboardPage'
 import { BookingDetailPage } from './BookingDetailPage'
 import { BookingFormPage } from './BookingFormPage'
@@ -70,6 +73,9 @@ export const router = createBrowserRouter([
           { path: 'orders', element: <AdminOrdersPage /> },
           { path: 'orders/:id', element: <AdminOrderDetailPage /> },
           { path: 'payments', element: <AdminPaymentsPage /> },
+          { path: 'chat', element: <AdminChatPage /> },
+          { path: 'reminders', element: <AdminRemindersPage /> },
+          { path: 'users', element: <AdminUsersPage /> },
           { path: 'services', element: <AdminServicesPage /> },
           { path: 'settings', element: <AdminSettingsPage /> },
         ],

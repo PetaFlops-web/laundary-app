@@ -1,6 +1,7 @@
 import { LogOut, Shirt, User } from 'lucide-react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
+import { ChatWidget } from '../features/chat/components/ChatWidget'
 import { useAuthStore } from '../features/auth/hooks/useAuthStore'
 import { authService } from '../features/auth/services/auth.service'
 import { cn } from '../utils/cn'
@@ -88,6 +89,8 @@ export function CustomerLayout() {
       <main className="flex-1">
         <Outlet />
       </main>
+
+      <ChatWidget />
     </div>
   )
 }

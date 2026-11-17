@@ -120,3 +120,21 @@ export function useUpdateOrderStatus(): UseMutationResult<
     },
   })
 }
+
+export const remindersQueryKey = ['orders', 'reminders'] as const
+
+/** FR-37: pesanan menunggu pembayaran yang melewati batas pengingat. */
+export function usePaymentReminders(): UseQueryResult<Order[]> {
+  return useQuery<Order[]>({
+    queryKey: [...remindersQueryKey, 'payment'],
+    queryFn: () => ordersService.listPaymentReminders(),
+  })
+}
+
+/** FR-38: pesanan selesai yang belum diambil melewati batas hari. */
+export function useSelfPickupReminders(): UseQueryResult<Order[]> {
+  return useQuery<Order[]>({
+    queryKey: [...remindersQueryKey, 'self-pickup'],
+    queryFn: () => ordersService.listSelfPickupReminders(),
+  })
+}
