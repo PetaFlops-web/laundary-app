@@ -35,7 +35,7 @@ const RATE_WINDOW_MS = 60_000;
 @WebSocketGateway({
   namespace: '/chat',
   cors: {
-    origin: process.env.CORS_ORIGIN?.split(',') ?? '*',
+    origin: (process.env.CORS_ORIGINS ?? process.env.CORS_ORIGIN)?.split(',') ?? '*',
     credentials: true,
   },
 })

@@ -59,6 +59,12 @@ export class EnvironmentVariables {
   @IsOptional()
   NODE_ENV?: string;
 
+  /** Daftar origin dipisah koma. Nama baku di `.env` adalah `CORS_ORIGINS`. */
+  @IsString()
+  @IsOptional()
+  CORS_ORIGINS?: string;
+
+  /** Nama lama (tunggal) — tetap didukung agar konfigurasi lama tidak rusak. */
   @IsString()
   @IsOptional()
   CORS_ORIGIN?: string;

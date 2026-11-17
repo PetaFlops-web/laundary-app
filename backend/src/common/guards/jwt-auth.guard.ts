@@ -13,6 +13,15 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
   canActivate(
     context: ExecutionContext,
   ): boolean | Promise<boolean> | Observable<boolean> {
+    // Gateway WebSocket (mis. /chat) tidak melewati HTTP: passport-jwt mengakses
+    // `request.headers.authorization` yang tidak ada di konteks WS sehingga
+    // melempar TypeError dan pesan tidak pernah sampai ke handler.
+    // Autentikasi WS dilakukan sendiri oleh gateway pada `handleConnection`
+    // (verifikasi token handshake + `disconnect()` bila gagal).
+    if (context.getType() !== 'http') {
+      return true;
+    }
+
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),

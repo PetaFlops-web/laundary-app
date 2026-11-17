@@ -11,8 +11,9 @@ async function bootstrap(): Promise<void> {
   // Security headers (NFR-04)
   app.use(helmet());
 
-  // CORS whitelist (NFR-04)
-  const corsOrigin = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim()) ?? '*';
+  // CORS whitelist (NFR-04). `.env` memakai nama jamak `CORS_ORIGINS`.
+  const corsRaw = process.env.CORS_ORIGINS ?? process.env.CORS_ORIGIN;
+  const corsOrigin = corsRaw ? corsRaw.split(',').map((o) => o.trim()) : '*';
   app.enableCors({
     origin: corsOrigin,
     credentials: true,
