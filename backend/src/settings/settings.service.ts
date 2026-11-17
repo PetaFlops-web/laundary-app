@@ -70,7 +70,14 @@ export class SettingsService {
 
   async update(partial: Partial<LaundrySettings>): Promise<LaundrySettings> {
     const current = await this.find();
-    const next = { ...current, ...partial };
+    // PATCH: `openingHours` digabung per-hari agar hari yang tidak dikirim tidak hilang.
+    const next: LaundrySettings = {
+      ...current,
+      ...partial,
+      openingHours: partial.openingHours
+        ? { ...current.openingHours, ...partial.openingHours }
+        : current.openingHours,
+    };
 
     const value = next as unknown as Prisma.InputJsonValue;
 

@@ -54,7 +54,7 @@ export class AdminSettingsResponseDto {
   maxPendingBookings!: number;
 }
 
-class OpeningHoursInputDto {
+export class OpeningHoursInputDto {
   @IsString()
   @Length(5, 5)
   open!: string;
@@ -65,6 +65,49 @@ class OpeningHoursInputDto {
 
   @IsBoolean()
   isOpen!: boolean;
+}
+
+/**
+ * `openingHours` adalah map hari → jam. Key-nya dideklarasikan eksplisit karena
+ * ValidationPipe global memakai `whitelist` + `forbidNonWhitelisted`: dengan
+ * `Record<string, …>` + `ValidateNested({ each: true })`, key `mon..sun` justru
+ * ditolak sebagai "property should not exist".
+ */
+export class OpeningHoursMapDto {
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OpeningHoursInputDto)
+  mon?: OpeningHoursInputDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OpeningHoursInputDto)
+  tue?: OpeningHoursInputDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OpeningHoursInputDto)
+  wed?: OpeningHoursInputDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OpeningHoursInputDto)
+  thu?: OpeningHoursInputDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OpeningHoursInputDto)
+  fri?: OpeningHoursInputDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OpeningHoursInputDto)
+  sat?: OpeningHoursInputDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OpeningHoursInputDto)
+  sun?: OpeningHoursInputDto;
 }
 
 export class UpdateSettingsDto {
@@ -92,11 +135,11 @@ export class UpdateSettingsDto {
   @Length(8, 20)
   whatsappNumber?: string;
 
-  @ApiPropertyOptional({ type: Object })
+  @ApiPropertyOptional({ type: OpeningHoursMapDto })
   @IsOptional()
   @IsObject()
-  @ValidateNested({ each: true })
-  @Type(() => OpeningHoursInputDto)
+  @ValidateNested()
+  @Type(() => OpeningHoursMapDto)
   openingHours?: Record<string, OpeningHoursInputDto>;
 
   @ApiPropertyOptional()
