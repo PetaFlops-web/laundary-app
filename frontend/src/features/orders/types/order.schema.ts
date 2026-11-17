@@ -53,6 +53,46 @@ export function availableAdminActions(status: OrderStatus): AdminOrderStatus[] {
   return ADMIN_STATUSES.filter((action) => allowed.includes(action))
 }
 
+/** Label ringkas untuk tombol aksi cepat di daftar pesanan. */
+const QUICK_STATUS_LABEL: Partial<Record<AdminOrderStatus, string>> = {
+  COMPLETED: 'Selesai',
+  OUT_FOR_DELIVERY: 'Kirim',
+  DELIVERED: 'Diterima',
+}
+
+export type QuickAction =
+  | { kind: 'weigh'; label: string }
+  | { kind: 'price'; label: string }
+  | { kind: 'status'; label: string; status: AdminOrderStatus }
+
+/**
+ * Aksi cepat per baris daftar pesanan (FR-32/33/34, FR-50/51).
+ * Sengaja hanya alur maju — pembatalan tetap di halaman detail supaya tidak
+ * terjadi salah klik di daftar. Diturunkan dari `availableAdminActions()`
+ * agar tidak pernah menyimpang dari transisi yang sah.
+ */
+export function quickActionsFor(status: OrderStatus): QuickAction[] {
+  const actions: QuickAction[] = []
+
+  if (status === 'PICKED_UP') {
+    actions.push({ kind: 'weigh', label: 'Timbang' })
+  }
+
+  if (status === 'WEIGHED') {
+    actions.push({ kind: 'price', label: 'Tetapkan Harga' })
+  }
+
+  for (const next of availableAdminActions(status)) {
+    const label = QUICK_STATUS_LABEL[next]
+
+    if (label) {
+      actions.push({ kind: 'status', label, status: next })
+    }
+  }
+
+  return actions
+}
+
 const DECIMAL_3 = /^\d+(\.\d{1,3})?$/
 const DECIMAL_2 = /^\d+(\.\d{1,2})?$/
 

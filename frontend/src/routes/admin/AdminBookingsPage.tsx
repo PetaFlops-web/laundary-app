@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Skeleton } from '../../components/feedback/Skeleton'
 import { Button } from '../../components/ui/Button'
 import { Pagination } from '../../components/ui/Pagination'
@@ -6,14 +7,46 @@ import { BookingCard } from '../../features/bookings/components/BookingCard'
 import { BookingFilters } from '../../features/bookings/components/BookingFilters'
 import { BookingStatusModal } from '../../features/bookings/components/BookingStatusModal'
 import { useAdminBookings } from '../../features/bookings/hooks/useBookings'
-import type { Booking, QueryBookingsParams } from '../../features/bookings/types/booking.dto'
+import type {
+  Booking,
+  BookingStatus,
+  QueryBookingsParams,
+} from '../../features/bookings/types/booking.dto'
+import { readUrlFilters, writeUrlFilters } from '../../utils/filters-url'
 
 const PAGE_SIZE = 9
+// SEMUA kunci filter wajib didaftarkan (nilai `undefined` tetap terhitung sebagai kunci).
+const BOOKING_FILTER_DEFAULTS: QueryBookingsParams = {
+  status: undefined,
+  dateFrom: undefined,
+  dateTo: undefined,
+  page: 1,
+  limit: PAGE_SIZE,
+}
+const BOOKING_STATUS_VALUES: BookingStatus[] = ['PENDING', 'CONFIRMED', 'REJECTED', 'CANCELLED']
 
 /** FR-24 & FR-25: manajemen booking (admin). */
 export function AdminBookingsPage() {
-  const [params, setParams] = useState<QueryBookingsParams>({ page: 1, limit: PAGE_SIZE })
+  const [searchParams, setSearchParams] = useSearchParams()
   const [selected, setSelected] = useState<Booking | null>(null)
+
+  // FR-24: filter dari URL supaya tautan dasbor (`?status=PENDING`) langsung menyaring.
+  const params = useMemo<QueryBookingsParams>(() => {
+    const raw = readUrlFilters(searchParams, BOOKING_FILTER_DEFAULTS)
+    const status = raw.status
+
+    return {
+      ...raw,
+      status: status && BOOKING_STATUS_VALUES.includes(status) ? status : undefined,
+    }
+  }, [searchParams])
+
+  const setParams = useCallback(
+    (next: QueryBookingsParams) => {
+      setSearchParams(writeUrlFilters(next, BOOKING_FILTER_DEFAULTS), { replace: true })
+    },
+    [setSearchParams],
+  )
   const { data, isLoading, isError } = useAdminBookings(params)
   const bookings = data?.data ?? []
   const isEmpty = !isLoading && !isError && bookings.length === 0
@@ -62,7 +95,7 @@ export function AdminBookingsPage() {
         page={data?.meta.page ?? 1}
         totalPages={data?.meta.totalPages ?? 1}
         total={data?.meta.total ?? 0}
-        onChange={(page) => setParams((prev) => ({ ...prev, page }))}
+        onChange={(page) => setParams({ ...params, page })}
       />
 
       <BookingStatusModal booking={selected} onClose={() => setSelected(null)} />
