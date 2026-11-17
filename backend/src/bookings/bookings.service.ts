@@ -61,6 +61,7 @@ export class BookingsService {
       if (!pickupAddress || pickupAddress.length < 10) {
         throw new BadRequestException('Alamat jemput wajib diisi minimal 10 karakter');
       }
+      this.assertWithinArea(pickupAddress, settings.pickupArea, 'Alamat jemput');
     }
 
     if (dto.fulfillmentType === FulfillmentType.DELIVERY) {
@@ -68,6 +69,7 @@ export class BookingsService {
       if (!deliveryAddress || deliveryAddress.length < 10) {
         throw new BadRequestException('Alamat antar wajib diisi minimal 10 karakter');
       }
+      this.assertWithinArea(deliveryAddress, settings.deliveryArea, 'Alamat antar');
     }
 
     const code = await this.generateUniqueCode();
@@ -242,6 +244,36 @@ export class BookingsService {
     });
 
     return BookingResponseDto.from(updated);
+  }
+
+  /**
+   * FR-21/FR-52: alamat harus berada dalam area layanan bila area diatur.
+   * `areaList` berupa daftar dipisah koma (mis. "Rajabasa, Kedaton"); pencocokan
+   * case-insensitive dengan `includes`, sama seperti validasi pengantaran di OrdersService.
+   */
+  private assertWithinArea(
+    address: string,
+    areaList: string | null,
+    label: string,
+  ): void {
+    if (!areaList) {
+      return;
+    }
+
+    const areas = areaList
+      .split(',')
+      .map((area) => area.trim().toLowerCase())
+      .filter((area) => area.length > 0);
+
+    if (areas.length === 0) {
+      return;
+    }
+
+    const matchesArea = areas.some((area) => address.toLowerCase().includes(area));
+
+    if (!matchesArea) {
+      throw new BadRequestException(`${label} di luar area layanan (${areaList})`);
+    }
   }
 
   private async generateUniqueCode(): Promise<string> {

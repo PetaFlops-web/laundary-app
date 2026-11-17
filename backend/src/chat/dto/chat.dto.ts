@@ -5,7 +5,6 @@ import {
   IsOptional,
   IsString,
   Length,
-  MaxLength,
 } from 'class-validator';
 
 /** Kirim pesan (REST fallback). */

@@ -73,7 +73,6 @@ export class ChatService {
     };
   }
 
-  // ─── Customer: kirim pesan (FR-63) ────────────────────────────────
 
   async sendMessage(
     userId: string,
