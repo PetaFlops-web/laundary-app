@@ -1,6 +1,7 @@
 import { LogOut, Menu, Shirt, X } from 'lucide-react'
 import { useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { ErrorBoundary } from '../components/feedback/ErrorBoundary'
 import { Button } from '../components/ui/Button'
 import { ChatWidget } from '../features/chat/components/ChatWidget'
 import { useAuthStore } from '../features/auth/hooks/useAuthStore'
@@ -40,6 +41,7 @@ const linkClass = ({ isActive }: { isActive: boolean }): string =>
 
 export function PublicLayout() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { isAuthenticated, user, refreshToken, clearAuth } = useAuthStore()
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -180,7 +182,9 @@ export function PublicLayout() {
       </header>
 
       <main className="flex-1">
-        <Outlet />
+        <ErrorBoundary resetKey={location.pathname} title="Halaman ini gagal dimuat">
+          <Outlet />
+        </ErrorBoundary>
       </main>
 
       <footer className="border-t border-line-soft bg-surface">

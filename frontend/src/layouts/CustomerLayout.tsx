@@ -1,5 +1,6 @@
 import { LogOut, Shirt, User } from 'lucide-react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { ErrorBoundary } from '../components/feedback/ErrorBoundary'
 import { Button } from '../components/ui/Button'
 import { ChatWidget } from '../features/chat/components/ChatWidget'
 import { useAuthStore } from '../features/auth/hooks/useAuthStore'
@@ -19,6 +20,7 @@ const CUSTOMER_NAV: CustomerNavItem[] = [
 
 export function CustomerLayout() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { user, refreshToken, clearAuth } = useAuthStore()
 
   const handleLogout = async () => {
@@ -87,7 +89,9 @@ export function CustomerLayout() {
       </header>
 
       <main className="flex-1">
-        <Outlet />
+        <ErrorBoundary resetKey={location.pathname} title="Halaman ini gagal dimuat">
+          <Outlet />
+        </ErrorBoundary>
       </main>
 
       <ChatWidget />

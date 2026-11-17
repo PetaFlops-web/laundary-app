@@ -68,7 +68,7 @@ export function LayananPage() {
         )}
 
         {services.map((service) => (
-          <ServiceCard key={service.id} service={service} />
+          <ServiceCard key={service.id} service={service} headingLevel={2} />
         ))}
       </div>
     </div>

@@ -6,10 +6,16 @@ import type { Service } from '../types/service.dto'
 
 interface ServiceCardProps {
   service: Service
+  /**
+   * Tingkat heading kartu. `2` dipakai saat kartu menjadi isi utama halaman katalog
+   * (halaman hanya punya satu `h1` sebagai judul), `3` saat berada di dalam section berjudul.
+   */
+  headingLevel?: 2 | 3
 }
 
-export function ServiceCard({ service }: ServiceCardProps) {
+export function ServiceCard({ service, headingLevel = 3 }: ServiceCardProps) {
   const isExpress = service.type === 'EXPRESS'
+  const Heading = `h${headingLevel}` as 'h2' | 'h3'
 
   return (
     <Card className="flex h-full flex-col gap-4 transition-colors hover:border-brand/40">
@@ -23,7 +29,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
       </div>
 
       <div className="flex-1">
-        <h3 className="text-lg font-bold text-navy">{service.name}</h3>
+        <Heading className="text-lg font-bold text-navy">{service.name}</Heading>
         {service.description && (
           <p className="mt-1 text-sm leading-relaxed text-muted">{service.description}</p>
         )}

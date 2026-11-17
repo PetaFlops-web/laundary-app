@@ -229,7 +229,7 @@ export function SettingsForm() {
         <h2 className="font-bold text-navy">Jam Operasional</h2>
         <div className="space-y-3">
           {DAY_ORDER.map((day) => (
-            <div key={day} className="grid items-end gap-3 sm:grid-cols-[110px_1fr_1fr_130px]">
+            <div key={day} className="grid items-end gap-3 lg:grid-cols-[110px_1fr_1fr_130px]">
               <span className="pb-3 text-sm font-medium text-ink">{DAY_LABEL[day]}</span>
               <Input
                 id={`hours-${day}-open`}

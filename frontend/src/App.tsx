@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { RouterProvider } from 'react-router-dom'
+import { ErrorBoundary } from './components/feedback/ErrorBoundary'
+import { NetworkStatusBanner } from './components/feedback/NetworkStatusBanner'
 import { ToastProvider } from './components/feedback/ToastProvider'
 import { router } from './routes'
 
@@ -21,7 +23,10 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
-        <RouterProvider router={router} />
+        <NetworkStatusBanner />
+        <ErrorBoundary title="Aplikasi gagal dimuat">
+          <RouterProvider router={router} />
+        </ErrorBoundary>
       </ToastProvider>
     </QueryClientProvider>
   )

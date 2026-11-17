@@ -10,7 +10,10 @@
   --color-brand-strong: #1d64ed;
   --color-brand-soft: #adcaf7;
   --color-ink: #43474e;
-  --color-muted: #74777f;
+  /* #74777f (nilai FigCraft) GAGAL WCAG AA: 4.48 di putih, 3.98 di canvas,
+     4.08 di tint (< 4.5 untuk teks normal). Digelapkan minimal ke #6b6d75
+     → 5.16 / 4.59 / 4.70. Lihat audit Fase 5 di docs/TASK.md. */
+  --color-muted: #6b6d75;
   --color-line: #c4c6cf;
   --color-line-soft: #e4e9ee;
   --color-surface: #ffffff;

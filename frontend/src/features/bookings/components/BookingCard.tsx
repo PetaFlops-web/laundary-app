@@ -14,9 +14,22 @@ interface BookingCardProps {
   to: string
   /** Aksi tambahan (mis. tombol "Tanggapi" di sisi admin). */
   action?: ReactNode
+  /**
+   * Tingkat heading nama layanan. Default `2` karena kartu ini dipakai sebagai isi
+   * utama daftar (halaman hanya punya `h1` sebagai judul) — pakai `3` bila kartu
+   * diletakkan di dalam section yang sudah berjudul.
+   */
+  headingLevel?: 2 | 3
 }
 
-export function BookingCard({ booking, showCustomer = false, to, action }: BookingCardProps) {
+export function BookingCard({
+  booking,
+  showCustomer = false,
+  to,
+  action,
+  headingLevel = 2,
+}: BookingCardProps) {
+  const Heading = `h${headingLevel}` as 'h2' | 'h3'
   const quantityLabel = booking.estimatedQuantity
     ? `${booking.estimatedQuantity} ${booking.service?.unit === 'KG' ? 'kg' : 'item'}`
     : '—'
@@ -26,9 +39,9 @@ export function BookingCard({ booking, showCustomer = false, to, action }: Booki
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-mono text-xs text-muted">{booking.code}</p>
-          <h3 className="mt-0.5 font-bold text-navy">
+          <Heading className="mt-0.5 font-bold text-navy">
             {booking.service?.name ?? 'Layanan'}
-          </h3>
+          </Heading>
           {showCustomer && booking.user && (
             <p className="text-sm text-muted">
               {booking.user.name} · {booking.user.phone}

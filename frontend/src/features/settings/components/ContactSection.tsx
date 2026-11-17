@@ -56,17 +56,20 @@ function HoursRow({ hour, label, isToday }: HoursRowProps) {
 interface ContactSectionProps {
   /** true → tampilkan ringkasan jam buka penuh (halaman kontak). */
   detailed?: boolean
+  /** `1` saat section menjadi judul halaman (`/kontak`), `2` saat menjadi bagian halaman beranda. */
+  headingLevel?: 1 | 2
 }
 
-export function ContactSection({ detailed = false }: ContactSectionProps) {
+export function ContactSection({ detailed = false, headingLevel = 2 }: ContactSectionProps) {
+  const Heading = `h${headingLevel}` as 'h1' | 'h2'
   const { data, isLoading, isError } = usePublicSettings()
   const today = todayKey()
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <h2 className="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
+      <Heading className="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
         Hubungi Kami
-      </h2>
+      </Heading>
       <p className="mt-2 max-w-lg text-sm text-muted">
         Alamat, jam operasional, dan area antar-jemput layanan.
       </p>
