@@ -16,3 +16,17 @@ export interface Service {
 }
 
 export type { Paginated, PaginationMeta } from '../../../types/api'
+
+/** FR-11: input pembuatan layanan (admin). `price` dikirim sebagai number. */
+export interface CreateServiceInput {
+  name: string
+  description?: string
+  type: ServiceType
+  price: number
+  unit: ServiceUnit
+  estimatedHours: number
+  isActive?: boolean
+}
+
+/** FR-11: input perubahan layanan (semua opsional). */
+export type UpdateServiceInput = Partial<CreateServiceInput>

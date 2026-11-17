@@ -13,6 +13,10 @@ interface AdminNavItem {
 const ADMIN_NAV: AdminNavItem[] = [
   { to: '/admin/dashboard', label: 'Dasbor' },
   { to: '/admin/bookings', label: 'Booking' },
+  { to: '/admin/orders', label: 'Pesanan' },
+  { to: '/admin/payments', label: 'Pembayaran' },
+  { to: '/admin/services', label: 'Layanan' },
+  { to: '/admin/settings', label: 'Pengaturan' },
 ]
 
 export function AdminLayout() {

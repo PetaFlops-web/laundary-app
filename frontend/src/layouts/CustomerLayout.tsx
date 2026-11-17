@@ -11,6 +11,7 @@ interface CustomerNavItem {
 }
 
 const CUSTOMER_NAV: CustomerNavItem[] = [
+  { to: '/orders', label: 'Pesanan Saya' },
   { to: '/booking', label: 'Booking Saya' },
   { to: '/profil', label: 'Profil & Keamanan' },
 ]

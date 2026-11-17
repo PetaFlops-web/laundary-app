@@ -18,6 +18,19 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/kontak', label: 'Kontak' },
 ]
 
+/** Tautan area pelanggan — muncul di header publik setelah masuk (FR-35, FR-20). */
+const CUSTOMER_LINKS: NavItem[] = [
+  { to: '/orders', label: 'Pesanan Saya' },
+  { to: '/booking', label: 'Booking Saya' },
+]
+
+/** Tautan area admin — muncul di header publik setelah masuk sebagai admin (FR-31, FR-43). */
+const ADMIN_LINKS: NavItem[] = [
+  { to: '/admin/dashboard', label: 'Dasbor Admin' },
+  { to: '/admin/orders', label: 'Pesanan' },
+  { to: '/admin/payments', label: 'Pembayaran' },
+]
+
 const linkClass = ({ isActive }: { isActive: boolean }): string =>
   cn(
     'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
@@ -30,6 +43,11 @@ export function PublicLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const accountPath = user?.role === 'ADMIN' ? '/admin/dashboard' : '/profil'
+
+  const navItems: NavItem[] =
+    isAuthenticated && user
+      ? [...NAV_ITEMS, ...(user.role === 'ADMIN' ? ADMIN_LINKS : CUSTOMER_LINKS)]
+      : NAV_ITEMS
 
   const handleLogout = async () => {
     try {
@@ -57,7 +75,7 @@ export function PublicLayout() {
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
                 {item.label}
               </NavLink>
@@ -112,7 +130,7 @@ export function PublicLayout() {
             aria-label="Navigasi mobile"
           >
             <div className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}

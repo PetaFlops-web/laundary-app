@@ -4,6 +4,11 @@ import { CustomerLayout } from '../layouts/CustomerLayout'
 import { PublicLayout } from '../layouts/PublicLayout'
 import { AdminBookingDetailPage } from './admin/AdminBookingDetailPage'
 import { AdminBookingsPage } from './admin/AdminBookingsPage'
+import { AdminOrderDetailPage } from './admin/AdminOrderDetailPage'
+import { AdminOrdersPage } from './admin/AdminOrdersPage'
+import { AdminPaymentsPage } from './admin/AdminPaymentsPage'
+import { AdminServicesPage } from './admin/AdminServicesPage'
+import { AdminSettingsPage } from './admin/AdminSettingsPage'
 import { AdminDashboardPage } from './AdminDashboardPage'
 import { BookingDetailPage } from './BookingDetailPage'
 import { BookingFormPage } from './BookingFormPage'
@@ -12,6 +17,8 @@ import { HomePage } from './HomePage'
 import { KontakPage } from './KontakPage'
 import { LayananPage } from './LayananPage'
 import { LoginPage } from './LoginPage'
+import { OrderDetailPage } from './OrderDetailPage'
+import { OrderListPage } from './OrderListPage'
 import { ProfilPage } from './ProfilPage'
 import { RegisterPage } from './RegisterPage'
 import { RequireAuth, RequireRole } from './guards'
@@ -44,6 +51,8 @@ export const router = createBrowserRouter([
           { path: 'booking', element: <BookingListPage /> },
           { path: 'booking/baru', element: <BookingFormPage /> },
           { path: 'booking/:id', element: <BookingDetailPage /> },
+          { path: 'orders', element: <OrderListPage /> },
+          { path: 'orders/:id', element: <OrderDetailPage /> },
         ],
       },
     ],
@@ -58,6 +67,11 @@ export const router = createBrowserRouter([
           { path: 'dashboard', element: <AdminDashboardPage /> },
           { path: 'bookings', element: <AdminBookingsPage /> },
           { path: 'bookings/:id', element: <AdminBookingDetailPage /> },
+          { path: 'orders', element: <AdminOrdersPage /> },
+          { path: 'orders/:id', element: <AdminOrderDetailPage /> },
+          { path: 'payments', element: <AdminPaymentsPage /> },
+          { path: 'services', element: <AdminServicesPage /> },
+          { path: 'settings', element: <AdminSettingsPage /> },
         ],
       },
     ],
