@@ -5,6 +5,7 @@
 # ── Dokumen internal (tidak untuk repo) ─────────────────────────────
 # Backend sudah punya backend/.gitignore sendiri (docs/ + AGENT.md)
 frontend/docs/
+frontend/AGENT.md
 
 # ── Sumber desain (tidak untuk repo) ────────────────────────────────
 ui_ux_app_laundary.figcraft
