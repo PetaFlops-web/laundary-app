@@ -31,4 +31,18 @@ export class WebhookController {
       return { status: 'error' };
     }
   }
+
+  @Post('recurring')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiExcludeEndpoint()
+  async handleRecurring(@Body() body: Record<string, unknown>): Promise<{ status: string }> {
+    try {
+      this.logger.log(`Midtrans recurring notification: ${JSON.stringify(body)}`);
+      return { status: 'ok' };
+    } catch (err) {
+      this.logger.error(`Recurring webhook error: ${String(err)}`);
+      return { status: 'error' };
+    }
+  }
 }

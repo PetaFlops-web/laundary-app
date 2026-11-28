@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Skeleton } from '../../components/feedback/Skeleton'
 import { Button } from '../../components/ui/Button'
 import { Pagination } from '../../components/ui/Pagination'
@@ -85,6 +85,12 @@ export function AdminBookingsPage() {
                 <Button size="sm" onClick={() => setSelected(booking)}>
                   Tanggapi
                 </Button>
+              ) : booking.status === 'CONFIRMED' ? (
+                <Link to={`/admin/bookings/${booking.id}`}>
+                  <Button size="sm" variant="outline">
+                    Proses Pesanan →
+                  </Button>
+                </Link>
               ) : undefined
             }
           />

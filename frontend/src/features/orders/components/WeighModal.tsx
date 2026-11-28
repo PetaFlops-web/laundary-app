@@ -15,10 +15,11 @@ interface WeighModalProps {
   open: boolean
   order: Order
   onClose: () => void
+  onSuccess?: () => void
 }
 
 /** FR-32: catat hasil penimbangan + tampilkan saran harga otomatis. */
-export function WeighModal({ open, order, onClose }: WeighModalProps) {
+export function WeighModal({ open, order, onClose, onSuccess }: WeighModalProps) {
   const toast = useToast()
   const weighOrder = useWeighOrder()
 
@@ -46,8 +47,9 @@ export function WeighModal({ open, order, onClose }: WeighModalProps) {
   const onSubmit = async (values: WeighFormInput) => {
     try {
       await weighOrder.mutateAsync({ id: order.id, payload: { weightKg: values.weightKg } })
-      toast.show({ variant: 'success', message: 'Berat berhasil dicatat.' })
+      toast.show({ variant: 'success', message: 'Berat berhasil dicatat. Lanjutkan tetapkan harga.' })
       onClose()
+      onSuccess?.()
     } catch (error) {
       toast.show({
         variant: 'danger',

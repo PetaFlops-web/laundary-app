@@ -422,12 +422,28 @@ export class OrdersService {
       if (target === OrderStatus.OUT_FOR_DELIVERY) {
         const deliveryAddress =
           dto.deliveryAddress?.trim() || order.deliveryAddress!;
+
+        let courierId: string | null | undefined = dto.courierId;
+        let courierName: string | null | undefined = dto.courierName?.trim() || undefined;
+        let courierPhone: string | null | undefined = dto.courierPhone?.trim() || undefined;
+
+        if (dto.courierId) {
+          const courier = await tx.courier.findUnique({ where: { id: dto.courierId } });
+          if (courier) {
+            courierId = courier.id;
+            courierName = courier.name;
+            courierPhone = courier.phone;
+          }
+        }
+
         if (order.delivery) {
           await tx.delivery.update({
             where: { id: order.delivery.id },
             data: {
               address: deliveryAddress,
-              courierName: dto.courierName?.trim() || order.delivery.courierName,
+              courierId: courierId !== undefined ? courierId : order.delivery.courierId,
+              courierName: courierName !== undefined ? courierName : order.delivery.courierName,
+              courierPhone: courierPhone !== undefined ? courierPhone : order.delivery.courierPhone,
               dispatchedAt: now,
             },
           });
@@ -436,7 +452,9 @@ export class OrdersService {
             data: {
               orderId: id,
               address: deliveryAddress,
-              courierName: dto.courierName?.trim() || null,
+              courierId: courierId ?? null,
+              courierName: courierName ?? null,
+              courierPhone: courierPhone ?? null,
               dispatchedAt: now,
             },
           });

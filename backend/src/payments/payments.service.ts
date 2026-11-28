@@ -8,6 +8,7 @@ import {
 import {
   OrderStatus,
   PaymentStatus,
+  type Payment,
   type Prisma,
 } from '@prisma/client';
 import { PaginationMetaDto } from '../common/dto/pagination.dto.js';
@@ -231,6 +232,67 @@ export class PaymentsService {
     });
   }
 
+  // ─── Helper internal rekonsiliasi status pembayaran PENDING ───────
+
+  private async reconcilePendingPayment(
+    payment: Payment,
+    order: { id: string; status: OrderStatus },
+  ): Promise<Payment> {
+    if (payment.status !== PaymentStatus.PENDING) {
+      return payment;
+    }
+
+    try {
+      const status = await this.midtrans.getTransactionStatus(payment.providerOrderId);
+      const newStatus = this.midtrans.mapToPaymentStatus(
+        status.transaction_status,
+        status.fraud_status,
+      );
+      const isSuccess = this.midtrans.isPaymentSuccess(
+        status.transaction_status,
+        status.fraud_status,
+      );
+
+      if (newStatus !== PaymentStatus.PENDING) {
+        const updated = await this.prisma.$transaction(async (tx) => {
+          const p = await tx.payment.update({
+            where: { id: payment.id },
+            data: {
+              status: newStatus,
+              providerTransactionId: status.transaction_id,
+              method: status.payment_type,
+              paidAt: isSuccess ? new Date() : undefined,
+            },
+          });
+
+          if (isSuccess && order.status === OrderStatus.AWAITING_PAYMENT) {
+            await tx.order.update({
+              where: { id: order.id },
+              data: { status: OrderStatus.PAID, paidAt: new Date() },
+            });
+
+            await tx.orderStatusLog.create({
+              data: {
+                orderId: order.id,
+                status: OrderStatus.PAID,
+                actor: 'SYSTEM',
+                note: 'Pembayaran dikonfirmasi via rekonsiliasi Midtrans',
+              },
+            });
+          }
+
+          return p;
+        });
+
+        return updated;
+      }
+    } catch (err) {
+      this.logger.warn(`Rekonsiliasi gagal untuk ${payment.providerOrderId}: ${String(err)}`);
+    }
+
+    return payment;
+  }
+
   // ─── Customer: Status pembayaran (FR-42) ──────────────────────────
 
   async getMyPaymentStatus(
@@ -256,55 +318,8 @@ export class PaymentsService {
 
     // Rekonsiliasi jika masih PENDING (FR-42)
     if (payment.status === PaymentStatus.PENDING) {
-      try {
-        const status = await this.midtrans.getTransactionStatus(payment.providerOrderId);
-        const newStatus = this.midtrans.mapToPaymentStatus(
-          status.transaction_status,
-          status.fraud_status,
-        );
-        const isSuccess = this.midtrans.isPaymentSuccess(
-          status.transaction_status,
-          status.fraud_status,
-        );
-
-        if (newStatus !== 'PENDING') {
-          // Update lokal
-          const updated = await this.prisma.$transaction(async (tx) => {
-            const p = await tx.payment.update({
-              where: { id: payment.id },
-              data: {
-                status: newStatus,
-                providerTransactionId: status.transaction_id,
-                method: status.payment_type,
-                paidAt: isSuccess ? new Date() : undefined,
-              },
-            });
-
-            if (isSuccess && order.status === OrderStatus.AWAITING_PAYMENT) {
-              await tx.order.update({
-                where: { id: order.id },
-                data: { status: OrderStatus.PAID, paidAt: new Date() },
-              });
-
-              await tx.orderStatusLog.create({
-                data: {
-                  orderId: order.id,
-                  status: OrderStatus.PAID,
-                  actor: 'SYSTEM',
-                  note: 'Pembayaran dikonfirmasi via rekonsiliasi Midtrans',
-                },
-              });
-            }
-
-            return p;
-          });
-
-          return PaymentResponseDto.from(updated);
-        }
-      } catch (err) {
-        // Rekonsiliasi gagal: lanjutkan return data terakhir
-        this.logger.warn(`Rekonsiliasi gagal untuk ${payment.providerOrderId}: ${String(err)}`);
-      }
+      const reconciled = await this.reconcilePendingPayment(payment, order);
+      return PaymentResponseDto.from(reconciled);
     }
 
     return PaymentResponseDto.from(payment);
@@ -365,7 +380,13 @@ export class PaymentsService {
       orderBy: { createdAt: 'desc' },
     });
 
-    return payments.map((p) => PaymentResponseDto.from(p));
+    const reconciled = await Promise.all(
+      payments.map((p) =>
+        p.status === PaymentStatus.PENDING ? this.reconcilePendingPayment(p, order) : Promise.resolve(p),
+      ),
+    );
+
+    return reconciled.map((p) => PaymentResponseDto.from(p));
   }
 
   // ─── Admin: Tandai bayar tunai / walk-in (FR-45) ──────────────────

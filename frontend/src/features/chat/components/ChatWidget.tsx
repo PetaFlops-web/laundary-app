@@ -36,6 +36,12 @@ export function ChatWidget() {
 
   const socket = useChatSocket({ onMessage: handleIncoming, onError: handleSocketError })
 
+  useEffect(() => {
+    const handleOpenChat = () => setOpen(true)
+    window.addEventListener('achilla:open-chat', handleOpenChat)
+    return () => window.removeEventListener('achilla:open-chat', handleOpenChat)
+  }, [])
+
   const messages = useMemo<ChatMessageView[]>(() => {
     const history = (historyPage?.data ?? []) as ChatMessageView[]
     const merged = [...history]

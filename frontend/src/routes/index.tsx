@@ -1,10 +1,10 @@
 import { Navigate, createBrowserRouter } from 'react-router-dom'
 import { AdminLayout } from '../layouts/AdminLayout'
-import { CustomerLayout } from '../layouts/CustomerLayout'
 import { PublicLayout } from '../layouts/PublicLayout'
 import { AdminBookingDetailPage } from './admin/AdminBookingDetailPage'
 import { AdminBookingsPage } from './admin/AdminBookingsPage'
 import { AdminChatPage } from './admin/AdminChatPage'
+import { AdminCouriersPage } from './admin/AdminCouriersPage'
 import { AdminOrderDetailPage } from './admin/AdminOrderDetailPage'
 import { AdminOrdersPage } from './admin/AdminOrdersPage'
 import { AdminPaymentsPage } from './admin/AdminPaymentsPage'
@@ -15,15 +15,18 @@ import { AdminUsersPage } from './admin/AdminUsersPage'
 import { AdminDashboardPage } from './AdminDashboardPage'
 import { BookingDetailPage } from './BookingDetailPage'
 import { BookingFormPage } from './BookingFormPage'
-import { BookingListPage } from './BookingListPage'
+import { CaraKerjaPage } from './CaraKerjaPage'
+import { ChatPage } from './ChatPage'
+import { ForgotPasswordPage } from './ForgotPasswordPage'
 import { HomePage } from './HomePage'
 import { KontakPage } from './KontakPage'
 import { LayananPage } from './LayananPage'
 import { LoginPage } from './LoginPage'
 import { OrderDetailPage } from './OrderDetailPage'
-import { OrderListPage } from './OrderListPage'
+import { PaymentSuccessPage } from './PaymentSuccessPage'
 import { ProfilPage } from './ProfilPage'
 import { RegisterPage } from './RegisterPage'
+import { ResetPasswordPage } from './ResetPasswordPage'
 import { RequireAuth, RequireRole } from './guards'
 
 export const router = createBrowserRouter([
@@ -32,8 +35,25 @@ export const router = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'cara-kerja', element: <CaraKerjaPage /> },
       { path: 'layanan', element: <LayananPage /> },
       { path: 'kontak', element: <KontakPage /> },
+      {
+        element: <RequireAuth />,
+        children: [
+          // Navigasi Booking langsung ke formulir pemesanan laundry
+          { path: 'booking', element: <BookingFormPage /> },
+          { path: 'booking/baru', element: <Navigate to="/booking" replace /> },
+          { path: 'booking/:id', element: <BookingDetailPage /> },
+          // Riwayat pesanan, riwayat booking, dan transaksi dipusatkan di profil
+          { path: 'profil', element: <ProfilPage /> },
+          { path: 'chat', element: <ChatPage /> },
+          { path: 'orders', element: <Navigate to="/profil?tab=orders" replace /> },
+          { path: 'orders/:id', element: <OrderDetailPage /> },
+          { path: 'orders/:id/payment/success', element: <PaymentSuccessPage /> },
+          { path: 'payment/success', element: <PaymentSuccessPage /> },
+        ],
+      },
     ],
   },
   {
@@ -45,20 +65,12 @@ export const router = createBrowserRouter([
     element: <RegisterPage />,
   },
   {
-    element: <RequireAuth />,
-    children: [
-      {
-        element: <CustomerLayout />,
-        children: [
-          { path: 'profil', element: <ProfilPage /> },
-          { path: 'booking', element: <BookingListPage /> },
-          { path: 'booking/baru', element: <BookingFormPage /> },
-          { path: 'booking/:id', element: <BookingDetailPage /> },
-          { path: 'orders', element: <OrderListPage /> },
-          { path: 'orders/:id', element: <OrderDetailPage /> },
-        ],
-      },
-    ],
+    path: '/forgot-password',
+    element: <ForgotPasswordPage />,
+  },
+  {
+    path: '/reset-password',
+    element: <ResetPasswordPage />,
   },
   {
     path: '/admin',
@@ -72,6 +84,7 @@ export const router = createBrowserRouter([
           { path: 'bookings/:id', element: <AdminBookingDetailPage /> },
           { path: 'orders', element: <AdminOrdersPage /> },
           { path: 'orders/:id', element: <AdminOrderDetailPage /> },
+          { path: 'couriers', element: <AdminCouriersPage /> },
           { path: 'payments', element: <AdminPaymentsPage /> },
           { path: 'chat', element: <AdminChatPage /> },
           { path: 'reminders', element: <AdminRemindersPage /> },

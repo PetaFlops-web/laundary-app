@@ -153,17 +153,22 @@ model Booking {
   pickupAddress     String?
   deliveryAddress   String?
   notes             String?
-  status            BookingStatus   @default(PENDING)
-  rejectionReason   String?
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
+  status             BookingStatus   @default(PENDING)
+  rejectionReason    String?
+  pickupCourierId    String?
+  pickupCourierName  String?
+  pickupCourierPhone String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
 
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
-  order   Order?
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  service       Service  @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  pickupCourier Courier? @relation(fields: [pickupCourierId], references: [id], onDelete: SetNull)
+  order         Order?
 
   @@index([userId, status])
   @@index([status, createdAt])
+  @@index([pickupCourierId])
 }
 
 model Order {
@@ -243,16 +248,36 @@ model Delivery {
   id           String    @id @default(uuid())
   orderId      String    @unique
   address      String
+  courierId    String?
   courierName  String?
+  courierPhone String?
   dispatchedAt DateTime?
   deliveredAt  DateTime?
   note         String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  courier Courier? @relation(fields: [courierId], references: [id], onDelete: SetNull)
 
   @@index([orderId])
+  @@index([courierId])
+}
+
+model Courier {
+  id           String     @id @default(uuid())
+  name         String
+  phone        String
+  vehiclePlate String?
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  bookings     Booking[]
+  deliveries   Delivery[]
+
+  @@index([isActive])
+  @@index([name])
 }
 
 model OrderStatusLog {

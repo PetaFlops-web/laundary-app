@@ -12,7 +12,6 @@ import type { ChangePasswordInput, ProfileInput } from '../types/profile.schema'
 
 export const profileQueryKey = ['auth', 'me'] as const
 
-/** Profil pengguna saat ini (FR-07). Menyinkronkan store dengan data terbaru. */
 export function useProfile(): UseQueryResult<User> {
   const updateUser = useAuthStore((state) => state.updateUser)
 
@@ -40,7 +39,6 @@ export function useUpdateProfile(): UseMutationResult<User, unknown, ProfileInpu
   })
 }
 
-/** Ganti kata sandi (FR-05). */
 export function useChangePassword(): UseMutationResult<
   void,
   unknown,

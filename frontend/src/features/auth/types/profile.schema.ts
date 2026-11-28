@@ -20,7 +20,6 @@ export const profileSchema = z.object({
 
 export type ProfileInput = z.infer<typeof profileSchema>
 
-/** FR-05: ganti kata sandi (butuh kata sandi saat ini). */
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, 'Kata sandi saat ini wajib diisi'),

@@ -11,6 +11,7 @@ import { generateRandomToken, sha256 } from '../common/utils/crypto.js';
 import { isUniqueConstraintError } from '../common/utils/prisma.js';
 import { normalizePhone } from '../common/utils/phone.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { MailService } from '../mail/mail.service.js';
 import { UserResponseDto } from '../users/dto/user-response.dto.js';
 import {
   AuthResponseDto,
@@ -32,6 +33,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly mailService: MailService,
   ) {}
 
   async register(dto: RegisterDto): Promise<UserResponseDto> {
@@ -201,9 +203,11 @@ export class AuthService {
       }),
     ]);
 
-    // TODO(PRD §11 no. 2): kirim rawToken lewat kanal email/WhatsApp.
-    // Token disimpan ter-hash, tetapi tidak dikirim maupun dicatat di log
-    // (NFR-11: log tidak memuat token). Respons selalu generik.
+    // Kirim email tautan reset password via Sumopod SMTP (FR-06 / PRD §11 no. 2)
+    const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
+    const resetLink = `${frontendUrl}/reset-password?token=${rawToken}`;
+    await this.mailService.sendPasswordResetEmail(user.email, resetLink);
+
     return { message };
   }
 

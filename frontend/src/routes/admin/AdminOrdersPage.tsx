@@ -67,7 +67,10 @@ export function AdminOrdersPage() {
     [setSearchParams],
   )
 
-  const { data, isLoading, isError } = useAdminOrders(params)
+  // Sinkronisasi status pesanan secara asinkron setiap 5 detik
+  const { data, isLoading, isError } = useAdminOrders(params, {
+    refetchInterval: 5000,
+  })
 
   const orders = data?.data ?? []
   const meta = data?.meta
@@ -222,7 +225,12 @@ export function AdminOrdersPage() {
 
       {/* Modal yang sama dengan halaman detail — tidak ada logika validasi duplikat. */}
       {activeModal?.kind === 'weigh' && (
-        <WeighModal open order={activeModal.order} onClose={() => setActiveModal(null)} />
+        <WeighModal
+          open
+          order={activeModal.order}
+          onClose={() => setActiveModal(null)}
+          onSuccess={() => setActiveModal({ kind: 'price', order: activeModal.order })}
+        />
       )}
       {activeModal?.kind === 'price' && (
         <PriceModal open order={activeModal.order} onClose={() => setActiveModal(null)} />

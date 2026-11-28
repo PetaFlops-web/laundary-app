@@ -8,8 +8,10 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard.js';
 import { RolesGuard } from './common/guards/roles.guard.js';
 import { BookingsModule } from './bookings/bookings.module.js';
 import { ChatModule } from './chat/chat.module.js';
+import { CouriersModule } from './couriers/couriers.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { HealthModule } from './health/health.module.js';
+import { MailModule } from './mail/mail.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -34,6 +36,7 @@ import { UsersModule } from './users/users.module.js';
     }),
     PrismaModule,
     HealthModule,
+    MailModule,
     UsersModule,
     AuthModule,
     ServicesModule,
@@ -41,6 +44,7 @@ import { UsersModule } from './users/users.module.js';
     BookingsModule,
     ChatModule,
     OrdersModule,
+    CouriersModule,
     PaymentsModule,
     DashboardModule,
   ],

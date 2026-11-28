@@ -1,0 +1,9 @@
+node_modules
+dist
+docs
+AGENT.md
+.git
+.env
+.env.*
+*.log
+.DS_Store

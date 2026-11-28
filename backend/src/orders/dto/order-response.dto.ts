@@ -64,7 +64,9 @@ export class OrderResponseDto {
   delivery?: {
     id: string;
     address: string;
+    courierId?: string | null;
     courierName: string | null;
+    courierPhone?: string | null;
     dispatchedAt: Date | null;
     deliveredAt: Date | null;
     note: string | null;
@@ -129,7 +131,9 @@ export class OrderResponseDto {
         ? {
             id: order.delivery.id,
             address: order.delivery.address,
+            courierId: order.delivery.courierId ?? null,
             courierName: order.delivery.courierName,
+            courierPhone: order.delivery.courierPhone ?? null,
             dispatchedAt: order.delivery.dispatchedAt,
             deliveredAt: order.delivery.deliveredAt,
             note: order.delivery.note,

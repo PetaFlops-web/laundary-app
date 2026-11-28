@@ -60,6 +60,23 @@ export class UpdateBookingStatusDto {
   @IsString()
   @Length(1, 500)
   rejectionReason?: string;
+
+  @ApiPropertyOptional({ example: 'uuid-kurir', description: 'ID kurir dari master data kurir' })
+  @IsOptional()
+  @IsString()
+  pickupCourierId?: string;
+
+  @ApiPropertyOptional({ example: 'Budi Santoso', description: 'Nama kurir penjemput pakaian kotor' })
+  @IsOptional()
+  @IsString()
+  @Length(1, 100)
+  pickupCourierName?: string;
+
+  @ApiPropertyOptional({ example: '081234567890', description: 'Nomor WhatsApp / telepon kurir penjemput' })
+  @IsOptional()
+  @IsString()
+  @Length(8, 20)
+  pickupCourierPhone?: string;
 }
 
 export class QueryBookingsDto {

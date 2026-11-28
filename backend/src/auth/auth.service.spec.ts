@@ -7,6 +7,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { Role, type User } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthService } from './auth.service.js';
 
@@ -52,6 +53,10 @@ describe('AuthService', () => {
   };
 
   const jwtService = { signAsync: vi.fn() };
+  const mailService = {
+    sendPasswordResetEmail: vi.fn().mockResolvedValue(true),
+    sendMail: vi.fn().mockResolvedValue(true),
+  };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -63,6 +68,7 @@ describe('AuthService', () => {
         AuthService,
         { provide: PrismaService, useValue: prisma },
         { provide: JwtService, useValue: jwtService },
+        { provide: MailService, useValue: mailService },
       ],
     }).compile();
 
@@ -230,6 +236,10 @@ describe('AuthService', () => {
         message: 'Jika email terdaftar, tautan reset kata sandi telah dikirim',
       });
       expect(prisma.passwordResetToken.create).toHaveBeenCalled();
+      expect(mailService.sendPasswordResetEmail).toHaveBeenCalledWith(
+        'budi@example.com',
+        expect.stringContaining('/reset-password?token='),
+      );
     });
 
     it('forgotPassword tidak membocorkan email tidak terdaftar', async () => {
@@ -241,6 +251,7 @@ describe('AuthService', () => {
         message: 'Jika email terdaftar, tautan reset kata sandi telah dikirim',
       });
       expect(prisma.passwordResetToken.create).not.toHaveBeenCalled();
+      expect(mailService.sendPasswordResetEmail).not.toHaveBeenCalled();
     });
 
     it('resetPassword menolak token tidak valid (FR-06)', async () => {

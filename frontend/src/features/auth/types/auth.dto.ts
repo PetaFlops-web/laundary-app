@@ -19,6 +19,10 @@ export interface AuthResponse {
   user: User
 }
 
+export interface ForgotPasswordResponse {
+  message: string
+}
+
 export interface ApiErrorResponse {
   statusCode: number
   message: string | string[]

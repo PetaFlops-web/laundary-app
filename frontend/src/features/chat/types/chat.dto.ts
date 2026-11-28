@@ -43,6 +43,7 @@ export interface ChatMessageView {
   body: string
   orderId: string | null
   createdAt: string
+  readAt?: string | null
 }
 
 export interface SendMessageInput {

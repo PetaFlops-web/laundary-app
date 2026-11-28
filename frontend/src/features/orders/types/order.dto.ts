@@ -124,6 +124,7 @@ export interface SetPriceInput {
 export interface UpdateOrderStatusInput {
   status: AdminOrderStatus
   note?: string
+  courierId?: string
   courierName?: string
   deliveryAddress?: string
 }

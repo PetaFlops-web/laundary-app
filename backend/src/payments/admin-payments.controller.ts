@@ -45,6 +45,13 @@ export class AdminPaymentsController {
     return this.paymentsService.findOrderPaymentsAdmin(orderId);
   }
 
+  @Post('orders/:id/payments/sync')
+  @ApiOperation({ summary: 'Sinkronkan status pembayaran pesanan dengan Midtrans (admin)' })
+  @ApiOkResponse({ type: PaymentResponseDto, isArray: true })
+  syncOrderPayments(@Param('id') orderId: string): Promise<PaymentResponseDto[]> {
+    return this.paymentsService.findOrderPaymentsAdmin(orderId);
+  }
+
   @Post('orders/:id/mark-paid-cash')
   @ApiOperation({ summary: 'Tandai pesanan walk-in terbayar tunai' })
   @ApiOkResponse({ type: PaymentResponseDto })

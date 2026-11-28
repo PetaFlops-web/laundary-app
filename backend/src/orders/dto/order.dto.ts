@@ -84,11 +84,22 @@ export class UpdateOrderStatusDto {
   @MaxLength(500)
   note?: string;
 
+  @ApiPropertyOptional({ description: 'ID kurir dari master data kurir (opsional, untuk OUT_FOR_DELIVERY)' })
+  @IsOptional()
+  @IsString()
+  courierId?: string;
+
   @ApiPropertyOptional({ description: 'Nama kurir (opsional, untuk OUT_FOR_DELIVERY)' })
   @IsOptional()
   @IsString()
   @MaxLength(100)
   courierName?: string;
+
+  @ApiPropertyOptional({ description: 'Nomor telepon kurir (opsional, untuk OUT_FOR_DELIVERY)' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  courierPhone?: string;
 
   @ApiPropertyOptional({ description: 'Override alamat pengantaran (opsional, untuk OUT_FOR_DELIVERY)' })
   @IsOptional()

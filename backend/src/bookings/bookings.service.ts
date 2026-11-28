@@ -87,7 +87,7 @@ export class BookingsService {
         notes: dto.notes?.trim() || null,
         status: BookingStatus.PENDING,
       },
-      include: { service: true, user: true },
+      include: { service: true, user: true, pickupCourier: true },
     });
 
     return BookingResponseDto.from(booking);
@@ -120,7 +120,7 @@ export class BookingsService {
         orderBy: { createdAt: 'desc' },
         skip,
         take: limit,
-        include: { service: true, user: true },
+        include: { service: true, user: true, pickupCourier: true },
       }),
     ]);
 
@@ -133,7 +133,7 @@ export class BookingsService {
   async findMyBookingById(userId: string, id: string): Promise<BookingResponseDto> {
     const booking = await this.prisma.booking.findFirst({
       where: { id, userId },
-      include: { service: true, user: true },
+      include: { service: true, user: true, pickupCourier: true },
     });
 
     if (!booking) {
@@ -159,7 +159,7 @@ export class BookingsService {
     const updated = await this.prisma.booking.update({
       where: { id },
       data: { status: BookingStatus.CANCELLED },
-      include: { service: true, user: true },
+      include: { service: true, user: true, pickupCourier: true },
     });
 
     return BookingResponseDto.from(updated);
@@ -191,7 +191,7 @@ export class BookingsService {
         orderBy: { createdAt: 'desc' },
         skip,
         take: limit,
-        include: { service: true, user: true },
+        include: { service: true, user: true, pickupCourier: true },
       }),
     ]);
 
@@ -204,7 +204,7 @@ export class BookingsService {
   async findOneAdmin(id: string): Promise<BookingResponseDto> {
     const booking = await this.prisma.booking.findUnique({
       where: { id },
-      include: { service: true, user: true },
+      include: { service: true, user: true, pickupCourier: true },
     });
 
     if (!booking) {
@@ -226,6 +226,37 @@ export class BookingsService {
       throw new NotFoundException('Booking tidak ditemukan');
     }
 
+    let courierId: string | null | undefined = dto.pickupCourierId;
+    let courierName: string | null | undefined = dto.pickupCourierName !== undefined ? dto.pickupCourierName?.trim() || null : undefined;
+    let courierPhone: string | null | undefined = dto.pickupCourierPhone !== undefined ? dto.pickupCourierPhone?.trim() || null : undefined;
+
+    if (dto.pickupCourierId) {
+      const courier = await this.prisma.courier.findUnique({
+        where: { id: dto.pickupCourierId },
+      });
+      if (courier) {
+        courierId = courier.id;
+        courierName = courier.name;
+        courierPhone = courier.phone;
+      }
+    }
+
+    if (booking.status === BookingStatus.CONFIRMED && dto.status === 'CONFIRMED') {
+      // Memperbarui informasi kurir penjemput pada booking yang sudah dikonfirmasi
+      const updated = await this.prisma.booking.update({
+        where: { id },
+        data: {
+          pickupCourierId: courierId !== undefined ? courierId : booking.pickupCourierId,
+          pickupCourierName:
+            courierName !== undefined ? courierName : booking.pickupCourierName,
+          pickupCourierPhone:
+            courierPhone !== undefined ? courierPhone : booking.pickupCourierPhone,
+        },
+        include: { service: true, user: true, pickupCourier: true },
+      });
+      return BookingResponseDto.from(updated);
+    }
+
     if (booking.status !== BookingStatus.PENDING) {
       throw new ConflictException('Booking hanya dapat dikonfirmasi/ditolak saat status PENDING');
     }
@@ -239,8 +270,11 @@ export class BookingsService {
       data: {
         status: dto.status === 'CONFIRMED' ? BookingStatus.CONFIRMED : BookingStatus.REJECTED,
         rejectionReason: dto.rejectionReason?.trim() || null,
+        pickupCourierId: dto.status === 'CONFIRMED' ? (courierId ?? null) : null,
+        pickupCourierName: dto.status === 'CONFIRMED' ? (courierName ?? null) : null,
+        pickupCourierPhone: dto.status === 'CONFIRMED' ? (courierPhone ?? null) : null,
       },
-      include: { service: true, user: true },
+      include: { service: true, user: true, pickupCourier: true },
     });
 
     return BookingResponseDto.from(updated);

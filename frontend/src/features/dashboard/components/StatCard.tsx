@@ -8,6 +8,7 @@ interface StatCardProps {
   value: string
   hint?: string
   icon?: ReactNode
+  iconBg?: string
   /** Tautan tujuan (opsional) supaya kartu bisa diklik. */
   to?: string
   tone?: 'default' | 'warning' | 'success'
@@ -17,28 +18,42 @@ interface StatCardProps {
 
 const TONE: Record<NonNullable<StatCardProps['tone']>, string> = {
   default: 'text-navy',
-  warning: 'text-amber-600',
-  success: 'text-green-700',
+  warning: 'text-amber-700',
+  success: 'text-emerald-700',
 }
 
-/** Kartu angka ringkasan dasbor (FR-36). */
+/** Kartu angka ringkasan dasbor (FR-36 / Frame admin-01-dasbor). */
 export function StatCard({
   label,
   value,
   hint,
   icon,
+  iconBg,
   to,
   tone = 'default',
   ariaLabel,
 }: StatCardProps) {
   const body = (
-    <Card className="flex h-full flex-col gap-1.5">
+    <Card className="flex h-full flex-col justify-between gap-3 p-5 transition-all hover:border-line hover:shadow-sm">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium text-muted">{label}</p>
-        {icon && <span className="text-muted">{icon}</span>}
+        {icon && (
+          <span
+            className={cn(
+              'flex h-9 w-9 items-center justify-center rounded-xl',
+              iconBg ?? 'bg-tint text-muted',
+            )}
+          >
+            {icon}
+          </span>
+        )}
       </div>
-      <p className={cn('text-2xl font-extrabold tracking-tight', TONE[tone])}>{value}</p>
-      {hint && <p className="text-xs text-muted">{hint}</p>}
+      <div>
+        <p className={cn('text-2xl sm:text-3xl font-extrabold tracking-tight', TONE[tone])}>
+          {value}
+        </p>
+        {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+      </div>
     </Card>
   )
 

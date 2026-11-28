@@ -446,6 +446,66 @@ describe('BookingsService', () => {
       ).rejects.toThrow('Booking hanya dapat dikonfirmasi/ditolak saat status PENDING');
     });
 
+    it('mengonfirmasi booking PENDING dan menyimpan data kurir penjemput (FR-25)', async () => {
+      prisma.booking.findUnique.mockResolvedValue({
+        id: 'book-1',
+        status: BookingStatus.PENDING,
+      });
+      prisma.booking.update.mockResolvedValue({
+        ...mockBookingRow,
+        status: BookingStatus.CONFIRMED,
+        pickupCourierName: 'Budi Santoso',
+        pickupCourierPhone: '081234567890',
+        service: mockService,
+        user: mockUser,
+      });
+
+      const result = await service.updateStatusAdmin('book-1', {
+        status: 'CONFIRMED',
+        pickupCourierName: 'Budi Santoso',
+        pickupCourierPhone: '081234567890',
+      });
+
+      expect(result.status).toBe(BookingStatus.CONFIRMED);
+      expect(result.pickupCourierName).toBe('Budi Santoso');
+      expect(result.pickupCourierPhone).toBe('081234567890');
+      expect(prisma.booking.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            pickupCourierName: 'Budi Santoso',
+            pickupCourierPhone: '081234567890',
+          }),
+        }),
+      );
+    });
+
+    it('memperbarui info kurir pada booking yang sudah CONFIRMED (FR-25)', async () => {
+      prisma.booking.findUnique.mockResolvedValue({
+        ...mockBookingRow,
+        status: BookingStatus.CONFIRMED,
+        pickupCourierName: 'Kurir Lama',
+        pickupCourierPhone: '0811111111',
+      });
+      prisma.booking.update.mockResolvedValue({
+        ...mockBookingRow,
+        status: BookingStatus.CONFIRMED,
+        pickupCourierName: 'Kurir Baru',
+        pickupCourierPhone: '0822222222',
+        service: mockService,
+        user: mockUser,
+      });
+
+      const result = await service.updateStatusAdmin('book-1', {
+        status: 'CONFIRMED',
+        pickupCourierName: 'Kurir Baru',
+        pickupCourierPhone: '0822222222',
+      });
+
+      expect(result.status).toBe(BookingStatus.CONFIRMED);
+      expect(result.pickupCourierName).toBe('Kurir Baru');
+      expect(result.pickupCourierPhone).toBe('0822222222');
+    });
+
     it('menolak booking dengan alasan tersimpan (FR-25)', async () => {
       prisma.booking.findUnique.mockResolvedValue({
         id: 'book-1',

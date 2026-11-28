@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { AdminOrderStatus, OrderStatus } from './order.dto'
+import type { AdminOrderStatus, Order, OrderStatus } from './order.dto'
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   PICKED_UP: 'Cucian Diterima',
@@ -126,6 +126,7 @@ export type PriceFormInput = z.infer<typeof priceSchema>
 export const orderStatusSchema = z.object({
   status: z.enum(['COMPLETED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED']),
   note: z.string().trim().max(500, 'Catatan maksimal 500 karakter').optional(),
+  courierId: z.string().optional(),
   courierName: z.string().trim().max(100, 'Nama kurir maksimal 100 karakter').optional(),
   deliveryAddress: z
     .string()
@@ -155,3 +156,28 @@ export const createOrderFormSchema = z.object({
 })
 
 export type CreateOrderFormInput = z.infer<typeof createOrderFormSchema>
+
+/** Hitung total berat (kg) & total nominal transaksi dari daftar pesanan pelanggan. */
+export function computeOrderStats(orders: Order[]): {
+  totalWeightKg: number
+  totalTransactions: number
+} {
+  let totalWeightKg = 0
+  let totalTransactions = 0
+
+  for (const item of orders) {
+    const weight = Number(item.weightKg)
+    if (Number.isFinite(weight)) {
+      totalWeightKg += weight
+    }
+    const price = Number(item.totalPrice)
+    if (Number.isFinite(price)) {
+      totalTransactions += price
+    }
+  }
+
+  return {
+    totalWeightKg: Math.round(totalWeightKg * 10) / 10,
+    totalTransactions,
+  }
+}

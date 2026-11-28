@@ -18,37 +18,58 @@ import type {
 
 export const ordersQueryKey = ['orders'] as const
 
+interface QueryIntervalOptions {
+  refetchInterval?: number | false
+  enabled?: boolean
+}
+
 /** FR-35: daftar pesanan pelanggan. */
-export function useMyOrders(params: QueryOrdersParams): UseQueryResult<Paginated<Order>> {
+export function useMyOrders(
+  params: QueryOrdersParams,
+  options?: QueryIntervalOptions,
+): UseQueryResult<Paginated<Order>> {
   return useQuery({
     queryKey: [...ordersQueryKey, 'me', params],
     queryFn: () => ordersService.listMine(params),
+    ...options,
   })
 }
 
 /** FR-35: detail pesanan pelanggan. */
-export function useMyOrder(id: string | undefined): UseQueryResult<Order> {
+export function useMyOrder(
+  id: string | undefined,
+  options?: QueryIntervalOptions,
+): UseQueryResult<Order> {
   return useQuery({
     queryKey: [...ordersQueryKey, 'me', 'detail', id],
     queryFn: () => ordersService.getMine(id as string),
     enabled: Boolean(id),
+    ...options,
   })
 }
 
 /** FR-31: daftar pesanan (admin). */
-export function useAdminOrders(params: QueryOrdersParams): UseQueryResult<Paginated<Order>> {
+export function useAdminOrders(
+  params: QueryOrdersParams,
+  options?: QueryIntervalOptions,
+): UseQueryResult<Paginated<Order>> {
   return useQuery({
     queryKey: [...ordersQueryKey, 'admin', params],
     queryFn: () => ordersService.listAdmin(params),
+    ...options,
   })
 }
 
 /** FR-31: detail pesanan (admin) termasuk log status, pembayaran, pengantaran. */
-export function useAdminOrder(id: string | undefined): UseQueryResult<Order> {
+export function useAdminOrder(
+  id: string | undefined,
+  options?: QueryIntervalOptions,
+): UseQueryResult<Order> {
   return useQuery({
     queryKey: [...ordersQueryKey, 'admin', 'detail', id],
     queryFn: () => ordersService.getAdmin(id as string),
     enabled: Boolean(id),
+    ...options,
   })
 }
 

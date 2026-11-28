@@ -30,10 +30,19 @@ export interface Booking {
   notes: string | null
   status: BookingStatus
   rejectionReason: string | null
+  pickupCourierId?: string | null
+  pickupCourierName?: string | null
+  pickupCourierPhone?: string | null
   createdAt: string
   updatedAt: string
   service?: BookingServiceSummary | null
   user?: BookingUserSummary | null
+  pickupCourier?: {
+    id: string
+    name: string
+    phone: string
+    vehiclePlate: string | null
+  } | null
 }
 
 /** Cerminan `CreateBookingDto`. */
@@ -60,4 +69,7 @@ export interface QueryBookingsParams {
 export interface UpdateBookingStatusInput {
   status: 'CONFIRMED' | 'REJECTED'
   rejectionReason?: string
+  pickupCourierId?: string
+  pickupCourierName?: string
+  pickupCourierPhone?: string
 }

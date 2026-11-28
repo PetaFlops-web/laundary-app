@@ -1,15 +1,12 @@
-# ── Hermes / agent-local (JANGAN pernah di-commit) ──────────────────
-.hermes/
-.agents/
-
-# ── Dokumen internal (tidak untuk repo) ─────────────────────────────
-# Backend sudah punya backend/.gitignore sendiri (docs/ + AGENT.md)
-frontend/docs/
-frontend/AGENT.md
-
-# ── Sumber desain (tidak untuk repo) ────────────────────────────────
-ui_ux_app_laundary.figcraft
-
-# ── OS / editor ─────────────────────────────────────────────────────
+# OS / editor
 .DS_Store
 Thumbs.db
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+
+docs/
+ui_ux_app_laundary.figcraft

@@ -19,6 +19,44 @@
   --color-surface: #ffffff;
   --color-canvas: #eef2f6;
   --color-tint: #f0f5fa;
+  --color-hero-bg: #eaf1fe;
+  --color-section-bg: #f3f5fa;
+  --color-navy-text: #1b2540;
+  --color-accent-orange: #f2733a;
+
+  /* Public FigCraft tokens (Frame Beranda ID 2206) */
+  --color-ed-bg: #f4f8fb;
+  --color-ed-ice: #e5f2ff;
+  --color-ed-navy: #0f2438;
+  --color-ed-sky-deep: #20648a;
+  --color-ed-sky: #619dc6;
+  --color-ed-sky-soft: #a6c8e2;
+  --color-ed-ink: #151c22;
+  --color-ed-body: #40484e;
+  --color-ed-muted: #646b72;
+  --color-ed-coral: #ff6082;
+  --color-ed-coral-hover: #f04b70;
+  --color-ed-coral-ink: #191c1f;
+  --color-ed-rose-bg: #ffeced;
+  --color-ed-rose-ink: #900135;
+
+  /* Legacy public tokens (dipakai sementara oleh /layanan & /kontak sebelum migrasi) */
+  --color-pub-blue: #0a72e8;
+  --color-pub-blue-hover: #085ec2;
+  --color-pub-hero: #e4effe;
+  --color-pub-sky: #bde8fb;
+  --color-pub-section: #f3f5fa;
+  --color-pub-navy: #1b2540;
+  --color-pub-muted: #5e6a82;
+  --color-pub-line: #c7d6ee;
+  --color-pub-pink: #f0507f;
+
+  /* Admin FigCraft tokens (Frame admin-01-dasbor) */
+  --color-admin-bg: #f4f7f6;
+  --color-admin-accent: #16c79e;
+  --color-admin-soft: #e6f7f2;
+  --color-admin-text: #10302a;
+  --color-admin-muted: #6b7f7a;
 
   /* Radius */
   --radius-field: 12px;
@@ -27,6 +65,12 @@
   /* Tipografi */
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, sans-serif;
+  --font-ed-heading: "Red Hat Text", "Plus Jakarta Sans", ui-sans-serif,
+    system-ui, sans-serif;
+  --font-ed-serif: "Noto Serif Display", Georgia, serif;
+  --font-ed-body: "Instrument Sans", "Plus Jakarta Sans", ui-sans-serif,
+    system-ui, sans-serif;
+  --font-ed-mono: "Source Code Pro", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -36,5 +80,134 @@
     color: var(--color-navy);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media print {
+    @page {
+      margin: 8mm;
+      size: auto;
+    }
+    body {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .animate-ed-fade-in,
+    .animate-ed-fade-up,
+    .animate-ed-scale-in,
+    .animate-ed-float,
+    .animate-ed-bubble,
+    .animate-ed-nav-pop {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+}
+
+/* ============================================================
+ * Editorial Motion System (60-30-10 GPU-composited utilities)
+ * ============================================================ */
+@keyframes ed-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ed-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ed-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ed-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes ed-bubble-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ed-nav-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-ed-fade-in {
+  animation: ed-fade-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ed-fade-up {
+  animation: ed-fade-up 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ed-scale-in {
+  animation: ed-scale-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ed-float {
+  animation: ed-float-slow 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-ed-bubble {
+  animation: ed-bubble-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ed-nav-pop {
+  animation: ed-nav-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ed-fade-in,
+  .animate-ed-fade-up,
+  .animate-ed-scale-in,
+  .animate-ed-float,
+  .animate-ed-bubble,
+  .animate-ed-nav-pop {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
   }
 }

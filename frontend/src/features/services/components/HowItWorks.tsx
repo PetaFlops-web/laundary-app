@@ -1,55 +1,108 @@
-import { CalendarCheck, CreditCard, Scale, Truck, type LucideIcon } from 'lucide-react'
-import { Card } from '../../../components/ui/Card'
+import { Reveal } from '../../../components/ui/Reveal'
+import step1Img from '../../../assets/images/home-step-1.png'
+import step2Img from '../../../assets/images/home-step-2.png'
+import step3Img from '../../../assets/images/home-step-3.png'
+import step4Img from '../../../assets/images/home-step-4.png'
+import { cn } from '../../../utils/cn'
 
-interface Step {
-  icon: LucideIcon
+interface StepItem {
+  badge: string
   title: string
   description: string
+  image: string
+  alt: string
+  featured?: boolean
 }
 
-const STEPS: Step[] = [
+const STEPS: StepItem[] = [
   {
-    icon: CalendarCheck,
-    title: '1. Pesan & jadwalkan',
-    description: 'Pilih layanan lalu kirim booking pengambilan sesuai alamat Anda.',
+    badge: '01',
+    title: 'Pesan dan Jadwalkan',
+    description: 'Pilih layanan, kirim booking pengambilan sesuai alamat Anda.',
+    image: step1Img,
+    alt: 'Pelanggan memesan penjemputan laundry lewat ponsel',
+    featured: true,
   },
   {
-    icon: Scale,
-    title: '2. Kami jemput & timbang',
-    description: 'Cucian diambil, ditimbang, dan harga ditetapkan admin secara transparan.',
+    badge: '02',
+    title: 'Jemput dan Timbang',
+    description: 'Cucian diambil dan ditimbang, harga final ditetapkan admin.',
+    image: step2Img,
+    alt: 'Petugas menjemput dan menimbang cucian pelanggan',
   },
   {
-    icon: CreditCard,
-    title: '3. Bayar online',
-    description: 'Bayar lewat Midtrans; status terkonfirmasi otomatis tanpa mencocokkan manual.',
+    badge: '03',
+    title: 'Cuci & Bayar Online',
+    description: 'Pembayaran lewat Midtrans dengan konfirmasi otomatis.',
+    image: step3Img,
+    alt: 'Proses cuci higienis di outlet dan konfirmasi pembayaran online',
   },
   {
-    icon: Truck,
-    title: '4. Diantar / ambil sendiri',
-    description: 'Pilih cucian diantar ke alamat atau ambil sendiri di laundry.',
+    badge: '04',
+    title: 'Diantar atau Ambil',
+    description: 'Cucian bersih diantar ke alamat atau siap diambil di outlet.',
+    image: step4Img,
+    alt: 'Kurir mengantar cucian bersih kembali ke pelanggan',
   },
 ]
 
 export function HowItWorks() {
   return (
-    <section className="bg-surface">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
-          Cara Kerja
-        </h2>
-        <p className="mt-2 max-w-lg text-sm text-muted">
-          Dari pesan sampai cucian bersih kembali ke tangan Anda.
-        </p>
+    <section id="cara-kerja" className="scroll-mt-16 bg-white py-14 sm:py-16">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <span className="inline-flex items-center rounded-full border border-ed-sky-soft bg-ed-bg px-3.5 py-1 font-ed-body text-xs font-semibold text-ed-sky-deep">
+            Cara Kerja
+          </span>
+          <h2 className="mt-2.5 font-ed-heading text-2xl font-bold tracking-[-0.01em] text-ed-ink sm:text-[32px] sm:leading-[40px]">
+            Bagaimana Layanan{' '}
+            <span className="font-ed-serif italic font-bold text-ed-sky-deep">Jemput</span> Kami
+            Bekerja
+          </h2>
+        </Reveal>
 
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((step) => (
-            <Card key={step.title} padding="md" className="h-full">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-tint text-brand-strong">
-                <step.icon className="h-5 w-5" />
-              </span>
-              <h3 className="mt-4 font-bold text-navy">{step.title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted">{step.description}</p>
-            </Card>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((step, index) => (
+            <Reveal key={step.badge} delayMs={index * 80} className="relative flex">
+              {step.featured && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-1.5 hidden -rotate-3 rounded-[26px] bg-ed-sky-deep/60 lg:block"
+                />
+              )}
+
+              <article
+                className={cn(
+                  'group relative flex w-full flex-col rounded-3xl border border-ed-sky-soft/50 p-4 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-md',
+                  step.featured ? 'bg-ed-ice' : 'bg-ed-bg',
+                )}
+              >
+                <div className="relative mb-6">
+                  <div className="overflow-hidden rounded-2xl">
+                    <img
+                      src={step.image}
+                      alt={step.alt}
+                      className="h-40 w-full rounded-2xl object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <span
+                    className={cn(
+                      'absolute -bottom-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-ed-sky-deep font-ed-mono text-xs font-semibold text-white ring-4 transition-transform duration-200 group-hover:scale-105',
+                      step.featured ? 'ring-ed-ice' : 'ring-ed-bg',
+                    )}
+                  >
+                    {step.badge}
+                  </span>
+                </div>
+
+                <h3 className="font-ed-heading text-base font-semibold text-ed-ink">
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 font-ed-body text-sm leading-[20px] text-ed-body">
+                  {step.description}
+                </p>
+              </article>
+            </Reveal>
           ))}
         </div>
       </div>

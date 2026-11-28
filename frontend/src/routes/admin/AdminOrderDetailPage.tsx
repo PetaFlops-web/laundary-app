@@ -1,4 +1,4 @@
-import { ArrowLeft, Banknote, MapPin, Package, Scale, Wallet } from 'lucide-react'
+import { ArrowLeft, Banknote, MapPin, Package, RefreshCw, Scale, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Skeleton } from '../../components/feedback/Skeleton'
@@ -14,22 +14,37 @@ import { useAdminOrder } from '../../features/orders/hooks/useOrders'
 import type { AdminOrderStatus } from '../../features/orders/types/order.dto'
 import { ADMIN_STATUS_LABEL, availableAdminActions } from '../../features/orders/types/order.schema'
 import { PaymentStatusBadge } from '../../features/payments/components/PaymentStatusBadge'
-import { useMarkPaidCash, useOrderPayments } from '../../features/payments/hooks/usePayments'
+import { useMarkPaidCash, useOrderPayments, useSyncOrderPayments } from '../../features/payments/hooks/usePayments'
 import { paymentMethodLabel } from '../../features/payments/types/payment.schema'
 import { getApiErrorMessage } from '../../utils/api-error'
 import { formatDateTime, formatIDR, formatUnit } from '../../utils/format'
 
-/** FR-31..FR-35, FR-43, FR-45: kelola satu pesanan (admin). */
+/** FR-31..FR-35, FR-43, FR-45: kelola satu pesanan (admin) dengan sinkronisasi status live asinkron. */
 export function AdminOrderDetailPage() {
   const { id } = useParams<{ id: string }>()
   const toast = useToast()
-  const { data: order, isLoading, isError } = useAdminOrder(id)
-  const { data: payments, isLoading: paymentsLoading } = useOrderPayments(id)
+  // Auto-polling status pesanan dan transaksi setiap 4 detik untuk update asinkron
+  const { data: order, isLoading, isError } = useAdminOrder(id, { refetchInterval: 4000 })
+  const { data: payments, isLoading: paymentsLoading } = useOrderPayments(id, { refetchInterval: 4000 })
   const markPaidCash = useMarkPaidCash()
+  const syncPayments = useSyncOrderPayments()
 
   const [weighOpen, setWeighOpen] = useState(false)
   const [priceOpen, setPriceOpen] = useState(false)
   const [statusAction, setStatusAction] = useState<AdminOrderStatus | null>(null)
+
+  const handleSyncPayments = async () => {
+    if (!id) return
+    try {
+      await syncPayments.mutateAsync(id)
+      toast.show({ variant: 'success', message: 'Status pembayaran berhasil disinkronkan dengan Midtrans.' })
+    } catch (error) {
+      toast.show({
+        variant: 'danger',
+        message: getApiErrorMessage(error, 'Gagal menyinkronkan status pembayaran.'),
+      })
+    }
+  }
 
   if (isLoading) {
     return (
@@ -93,10 +108,39 @@ export function AdminOrderDetailPage() {
           <OrderStatusBadge status={order.status} />
         </div>
 
+        {order.status === 'PICKED_UP' && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+            <p className="text-sm font-bold text-navy">Langkah 1: Catat Berat Cucian</p>
+            <p className="mt-0.5 text-xs text-muted">
+              Cucian telah diambil. Timbang cucian untuk menghasilkan saran tarif otomatis.
+            </p>
+            <div className="mt-3">
+              <Button size="sm" onClick={() => setWeighOpen(true)}>
+                Catat Berat Cucian
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {order.status === 'WEIGHED' && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+            <p className="text-sm font-bold text-navy">Langkah 2: Terbitkan Harga ke Pelanggan</p>
+            <p className="mt-0.5 text-xs text-muted">
+              Berat telah dicatat ({order.weightKg} {unit}, perkiraan {formatIDR(order.suggestedPrice ?? '0')}).
+              Tetapkan harga final agar tagihan diterbitkan dan pelanggan dapat membayar.
+            </p>
+            <div className="mt-3">
+              <Button size="sm" onClick={() => setPriceOpen(true)}>
+                Tetapkan &amp; Terbitkan Harga
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-wrap gap-2">
           {order.status === 'PICKED_UP' && (
             <Button variant="outline" size="sm" onClick={() => setWeighOpen(true)}>
-              Catat Berat
+              Ubah Berat
             </Button>
           )}
 
@@ -199,7 +243,27 @@ export function AdminOrderDetailPage() {
       </Card>
 
       <Card className="space-y-3">
-        <h2 className="font-bold text-navy">Riwayat Pembayaran</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <h2 className="font-bold text-navy">Riwayat Pembayaran</h2>
+            <div className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              Sinkron Live
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            isLoading={syncPayments.isPending}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+            onClick={handleSyncPayments}
+          >
+            Sinkronkan Pembayaran
+          </Button>
+        </div>
 
         {paymentsLoading && <p className="text-sm text-muted">Memuat pembayaran…</p>}
 
@@ -230,7 +294,12 @@ export function AdminOrderDetailPage() {
 
       <OrderTimeline logs={order.statusLogs ?? []} />
 
-      <WeighModal open={weighOpen} order={order} onClose={() => setWeighOpen(false)} />
+      <WeighModal
+        open={weighOpen}
+        order={order}
+        onClose={() => setWeighOpen(false)}
+        onSuccess={() => setPriceOpen(true)}
+      />
       <PriceModal open={priceOpen} order={order} onClose={() => setPriceOpen(false)} />
       <OrderStatusModal
         open={Boolean(statusAction)}

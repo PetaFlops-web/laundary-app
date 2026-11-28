@@ -9,6 +9,8 @@ interface MessageListProps {
   ownRole: 'CUSTOMER' | 'ADMIN'
   emptyLabel?: string
   className?: string
+  /** Peta opsional `orderId -> order.code` untuk menandai pesan terkait order. */
+  orderCodeById?: Record<string, string>
 }
 
 /** Daftar gelembung pesan (FR-61, FR-64). */
@@ -17,6 +19,7 @@ export function MessageList({
   ownRole,
   emptyLabel = 'Belum ada pesan.',
   className,
+  orderCodeById,
 }: MessageListProps) {
   const endRef = useRef<HTMLDivElement | null>(null)
 
@@ -32,12 +35,20 @@ export function MessageList({
     <div className={cn('flex flex-col gap-3 overflow-y-auto', className)}>
       {messages.map((message) => {
         const isOwn = message.senderRole === ownRole
+        const orderLabel = message.orderId
+          ? (orderCodeById?.[message.orderId] ?? `Order #${message.orderId.slice(-6).toUpperCase()}`)
+          : null
 
         return (
           <div
             key={message.id}
             className={cn('flex flex-col', isOwn ? 'items-end' : 'items-start')}
           >
+            {orderLabel && (
+              <span className="mb-1 inline-flex items-center rounded-full bg-tint px-2 py-0.5 font-mono text-[10px] font-semibold text-navy">
+                {orderLabel}
+              </span>
+            )}
             <div
               className={cn(
                 'max-w-[85%] rounded-2xl px-3.5 py-2 text-sm',

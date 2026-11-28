@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-/** FR-11: form layanan (admin). Harga & estimasi diketik sebagai teks lalu dikonversi ke number. */
 export const serviceSchema = z.object({
   name: z
     .string()

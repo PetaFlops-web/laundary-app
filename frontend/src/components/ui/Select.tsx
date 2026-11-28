@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import type React from 'react'
 import { cn } from '../../utils/cn'
 
@@ -38,31 +39,39 @@ export function Select({
         </label>
       )}
 
-      <select
-        id={selectId}
-        ref={ref}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? errorId : helperText ? helperId : undefined}
-        className={cn(
-          'flex h-12 w-full cursor-pointer rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-navy transition-all',
-          'focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20',
-          'disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted',
-          error && 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20',
-          className,
-        )}
-        {...props}
-      >
-        {placeholder && (
-          <option value="" disabled>
-            {placeholder}
-          </option>
-        )}
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <div className="relative">
+        <select
+          id={selectId}
+          ref={ref}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : helperText ? helperId : undefined}
+          className={cn(
+            'flex h-12 w-full cursor-pointer appearance-none rounded-xl border border-line bg-surface py-2.5 pl-4 pr-11 text-sm text-navy transition-all',
+            'focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20',
+            'disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted',
+            error && 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20',
+            className,
+          )}
+          {...props}
+        >
+          {placeholder && (
+            <option value="" disabled>
+              {placeholder}
+            </option>
+          )}
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-canvas text-muted"
+        >
+          <ChevronDown className="h-3.5 w-3.5" />
+        </span>
+      </div>
 
       {error ? (
         <p id={errorId} className="mt-1 text-xs font-medium text-red-600">

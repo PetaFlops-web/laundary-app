@@ -9,16 +9,9 @@ import { BookingStatusBadge } from './BookingStatusBadge'
 
 interface BookingCardProps {
   booking: Booking
-  /** Tampilkan nama pelanggan (untuk daftar admin). */
   showCustomer?: boolean
   to: string
-  /** Aksi tambahan (mis. tombol "Tanggapi" di sisi admin). */
   action?: ReactNode
-  /**
-   * Tingkat heading nama layanan. Default `2` karena kartu ini dipakai sebagai isi
-   * utama daftar (halaman hanya punya `h1` sebagai judul) — pakai `3` bila kartu
-   * diletakkan di dalam section yang sudah berjudul.
-   */
   headingLevel?: 2 | 3
 }
 

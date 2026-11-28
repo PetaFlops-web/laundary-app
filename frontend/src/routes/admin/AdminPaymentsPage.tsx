@@ -1,6 +1,8 @@
+import { RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Skeleton } from '../../components/feedback/Skeleton'
+import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Pagination } from '../../components/ui/Pagination'
 import { PaymentFilters } from '../../features/payments/components/PaymentFilters'
@@ -10,21 +12,43 @@ import type { QueryPaymentsParams } from '../../features/payments/types/payment.
 import { paymentMethodLabel } from '../../features/payments/types/payment.schema'
 import { formatDateTime, formatIDR } from '../../utils/format'
 
-/** FR-43: riwayat transaksi pembayaran (admin). */
+/** FR-43: riwayat transaksi pembayaran (admin) dengan sinkronisasi asinkron live. */
 export function AdminPaymentsPage() {
   const [params, setParams] = useState<QueryPaymentsParams>({ page: 1, limit: 20 })
-  const { data, isLoading, isError } = useAdminPayments(params)
+  const { data, isLoading, isFetching, isError, refetch } = useAdminPayments(params, {
+    refetchInterval: 5000,
+  })
 
   const payments = data?.data ?? []
   const meta = data?.meta
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-navy">Riwayat Pembayaran</h1>
-        <p className="mt-1 text-sm text-muted">
-          Seluruh transaksi pembayaran pesanan, termasuk tunai walk-in.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-extrabold tracking-tight text-navy">Riwayat Pembayaran</h1>
+            <div className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              Live Sync
+            </div>
+          </div>
+          <p className="mt-1 text-sm text-muted">
+            Seluruh transaksi pembayaran pesanan, termasuk tunai walk-in (terupdate asinkron setiap 5s).
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          isLoading={isFetching}
+          leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+          onClick={() => void refetch()}
+        >
+          Segarkan Data
+        </Button>
       </div>
 
       <Card>

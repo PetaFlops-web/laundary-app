@@ -39,4 +39,11 @@ export const paymentsService = {
 
     return response.data
   },
+
+  /** POST /admin/orders/:id/payments/sync — sinkronkan status pembayaran pesanan dengan Midtrans. */
+  async syncOrderPayments(orderId: string): Promise<Payment[]> {
+    const response = await api.post<Payment[]>(`/admin/orders/${orderId}/payments/sync`)
+
+    return response.data
+  },
 }

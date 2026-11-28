@@ -43,6 +43,9 @@ export const bookingStatusSchema = z
   .object({
     status: z.enum(['CONFIRMED', 'REJECTED']),
     rejectionReason: z.string().trim().optional(),
+    pickupCourierId: z.string().optional(),
+    pickupCourierName: z.string().trim().max(100, 'Nama kurir maksimal 100 karakter').optional(),
+    pickupCourierPhone: z.string().trim().max(20, 'Nomor HP maksimal 20 digit').optional(),
   })
   .refine(
     (data) => data.status !== 'REJECTED' || (data.rejectionReason?.length ?? 0) >= 1,
