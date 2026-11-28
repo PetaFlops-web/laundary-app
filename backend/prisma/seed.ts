@@ -1,8 +1,17 @@
 import 'dotenv/config';
+import { existsSync } from 'node:fs';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient, Role, ServiceType, ServiceUnit } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
-import { DEFAULT_SETTINGS } from '../src/settings/settings.service.js';
+
+async function loadDefaultSettings(): Promise<{ DEFAULT_SETTINGS: unknown; SETTINGS_KEY: string }> {
+  const distUrl = new URL('../dist/settings/default-settings.js', import.meta.url);
+  if (existsSync(distUrl)) {
+    return (await import(distUrl.href)) as { DEFAULT_SETTINGS: unknown; SETTINGS_KEY: string };
+  }
+  const srcUrl = new URL('../src/settings/default-settings.js', import.meta.url);
+  return (await import(srcUrl.href)) as { DEFAULT_SETTINGS: unknown; SETTINGS_KEY: string };
+}
 
 async function main(): Promise<void> {
   const connectionString = process.env.DATABASE_URL;
@@ -11,10 +20,10 @@ async function main(): Promise<void> {
 
   if (!connectionString) throw new Error('DATABASE_URL belum diatur');
   if (!adminEmail || !adminPassword) {
-    throw new Error(
-      'ADMIN_EMAIL dan ADMIN_PASSWORD wajib diatur untuk seed admin',
-    );
+    throw new Error('ADMIN_EMAIL dan ADMIN_PASSWORD wajib diatur untuk seed admin');
   }
+
+  const { DEFAULT_SETTINGS, SETTINGS_KEY } = await loadDefaultSettings();
 
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString }),
@@ -36,7 +45,6 @@ async function main(): Promise<void> {
     },
   });
 
-  // Layanan contoh — hanya sebagai data awal, owner harus menyesuaikan.
   const sampleServices = [
     {
       id: '00000000-0000-0000-0000-000000000001',
@@ -68,15 +76,14 @@ async function main(): Promise<void> {
 
   console.log(`Seed selesai: admin ${adminEmail}, ${sampleServices.length} layanan contoh`);
 
-  const settingsKey = 'laundry_settings';
   const existingSettings = await prisma.setting.findUnique({
-    where: { key: settingsKey },
+    where: { key: SETTINGS_KEY },
   });
 
   if (!existingSettings) {
     const value = DEFAULT_SETTINGS as unknown as Prisma.InputJsonValue;
     await prisma.setting.create({
-      data: { key: settingsKey, value },
+      data: { key: SETTINGS_KEY, value },
     });
     console.log('Seed selesai: pengaturan awal dibuat');
   }
