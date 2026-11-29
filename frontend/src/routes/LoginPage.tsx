@@ -19,9 +19,14 @@ export function LoginPage() {
         <>
           <Link
             to="/"
-            className="font-ed-heading text-[18px] font-bold tracking-tight text-ed-ink"
+            className="inline-flex items-center"
+            aria-label="Achilla Laundry — beranda"
           >
-            Achilla Laundry
+            <img
+              src="/achilla-logo-navbar.webp"
+              alt="Achilla Laundry"
+              className="h-7 w-auto object-contain"
+            />
           </Link>
           <Link to="/" className="font-ed-body text-sm font-semibold text-ed-body hover:text-ed-ink">
             Lewati

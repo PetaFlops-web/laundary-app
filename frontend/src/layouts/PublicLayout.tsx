@@ -27,7 +27,7 @@ function getMobileHeaderMeta(pathname: string): {
 } | null {
   if (pathname === '/') return null
   if (pathname.startsWith('/layanan')) {
-    return { title: 'Layanan & Harga', subtitle: 'Tarif transparan · Gratis jemput', backTo: '/' }
+    return { title: 'Layanan & Harga', subtitle: 'Tarif transparan · Antar-Jemput', backTo: '/' }
   }
   if (pathname.startsWith('/booking')) {
     return { title: 'Pesan Laundry', backTo: '/' }
@@ -124,10 +124,14 @@ export function PublicLayout() {
           ) : (
             <Link
               to="/"
-              className="animate-ed-fade-in shrink-0 font-ed-heading text-[17px] font-bold tracking-tight text-ed-ink active:scale-[0.98]"
+              className="animate-ed-fade-in inline-flex shrink-0 items-center active:scale-[0.98]"
               aria-label="Achilla Laundry — beranda"
             >
-              Achilla Laundry
+              <img
+                src="/achilla-logo-navbar.webp"
+                alt="Achilla Laundry"
+                className="h-7 w-auto object-contain"
+              />
             </Link>
           )}
 
@@ -166,10 +170,14 @@ export function PublicLayout() {
         <div className="mx-auto hidden h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 md:flex">
           <Link
             to="/"
-            className="shrink-0 whitespace-nowrap font-ed-heading text-[16px] font-bold tracking-tight text-ed-ink lg:text-[18px]"
+            className="inline-flex shrink-0 items-center transition-opacity hover:opacity-85"
             aria-label="Achilla Laundry — beranda"
           >
-            Achilla Laundry
+            <img
+              src="/achilla-logo-navbar.webp"
+              alt="Achilla Laundry"
+              className="h-8 w-auto object-contain lg:h-9"
+            />
           </Link>
 
           <nav className="flex items-center md:gap-3 lg:gap-8" aria-label="Navigasi utama">

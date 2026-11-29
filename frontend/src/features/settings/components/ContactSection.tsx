@@ -82,6 +82,35 @@ function parseAreaTags(pickupArea: string | null | undefined): string[] {
   return parts.length >= 2 ? parts.slice(0, 4) : ['Universitas Malahayati', 'Kemiling', 'Rajabasa']
 }
 
+/** Bentuk URL embed Google Maps tanpa perlu API key dari link/koordinat/nama lokasi. */
+function buildGoogleMapsEmbedUrl(
+  mapLink: string | null | undefined,
+  fallbackQuery: string,
+): string {
+  if (mapLink) {
+    if (mapLink.includes('/maps/embed')) {
+      return mapLink
+    }
+
+    const coordMatch = mapLink.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)
+    if (coordMatch) {
+      return `https://maps.google.com/maps?q=${coordMatch[1]},${coordMatch[2]}&t=&z=16&ie=UTF8&iwloc=&output=embed`
+    }
+
+    try {
+      const parsed = new URL(mapLink)
+      const qParam = parsed.searchParams.get('q') || parsed.searchParams.get('query')
+      if (qParam) {
+        return `https://maps.google.com/maps?q=${encodeURIComponent(qParam)}&t=&z=15&ie=UTF8&iwloc=&output=embed`
+      }
+    } catch {
+      // Abaikan URL tidak valid dan gunakan fallbackQuery
+    }
+  }
+
+  return `https://maps.google.com/maps?q=${encodeURIComponent(fallbackQuery)}&t=&z=15&ie=UTF8&iwloc=&output=embed`
+}
+
 interface ContactSectionProps {
   /** true → tampilkan halaman Kontak lengkap (FigCraft ID 3011); false → mode ringkas Beranda (ID 2400). */
   detailed?: boolean
@@ -107,9 +136,16 @@ export function ContactSection({ detailed = false, headingLevel = 2 }: ContactSe
     ? data.pickupArea || 'Sekitar Universitas Malahayati & Rajabasa'
     : 'Antar-jemput tidak tersedia saat ini'
 
+  const mapsQuery =
+    data?.businessAddress && data.businessAddress !== 'Belum diatur'
+      ? `${data.businessName || 'Achilla Laundry'}, ${data.businessAddress}`
+      : 'Universitas Malahayati Bandar Lampung'
+
   const mapsHref =
     data?.mapLink ||
-    `https://maps.google.com/?q=${encodeURIComponent('Universitas Malahayati Bandar Lampung')}`
+    `https://maps.google.com/?q=${encodeURIComponent(mapsQuery)}`
+
+  const mapsEmbedSrc = buildGoogleMapsEmbedUrl(data?.mapLink, mapsQuery)
 
   const [leftHour, rightHour] = buildHomeHoursCards(data?.openingHours)
 
@@ -542,7 +578,7 @@ export function ContactSection({ detailed = false, headingLevel = 2 }: ContactSe
                 Area Layanan
               </span>
               <h2 className="mt-3 font-ed-heading text-[22px] font-bold leading-7 text-ed-ink">
-                Jangkauan Gratis Antar-Jemput Sekitar Kampus
+                Jangkauan Antar-Jemput Sekitar Kampus
               </h2>
               <p className="mt-3 font-ed-body text-sm leading-[20px] text-ed-body">
                 Lokasi outlet kami berada di jalur utama dekat Universitas Malahayati sehingga kurir
@@ -561,28 +597,42 @@ export function ContactSection({ detailed = false, headingLevel = 2 }: ContactSe
               </div>
             </div>
 
-            {/* Right: Outlet Location Card + Buka di Google Maps */}
+            {/* Right: Embedded Real Google Maps + Buka di Google Maps */}
             <div className="lg:col-span-7">
-              <div className="flex flex-col items-center justify-center rounded-3xl border border-ed-sky-soft/50 bg-ed-bg px-6 py-10 text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-ed-rose-bg text-ed-rose-ink">
-                  <MapPin className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <p className="mt-4 font-ed-heading text-[18px] font-bold text-ed-ink">
-                  {businessName} — Outlet Utama
-                </p>
-                <p className="mt-1 font-ed-body text-sm text-ed-body">
-                  {defaultAddress} · Bandar Lampung
-                </p>
+              <div className="overflow-hidden rounded-3xl border border-ed-sky-soft/60 bg-ed-bg">
+                <iframe
+                  title={`Peta Lokasi ${businessName}`}
+                  src={mapsEmbedSrc}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                  className="block h-[290px] w-full border-0 sm:h-[340px]"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ed-sky-soft/50 bg-ed-bg px-5 py-3.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ed-ice text-ed-sky-deep">
+                      <MapPin className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-ed-heading text-sm font-bold text-ed-ink">
+                        {businessName} — Outlet Utama
+                      </p>
+                      <p className="truncate font-ed-body text-xs text-ed-body">
+                        {defaultAddress} · Bandar Lampung
+                      </p>
+                    </div>
+                  </div>
 
-                <a
-                  href={mapsHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-full border border-ed-sky bg-white px-5 font-ed-body text-sm font-semibold text-ed-ink transition-colors hover:bg-ed-ice"
-                >
-                  <ExternalLink className="h-4 w-4 text-ed-sky-deep" aria-hidden="true" />
-                  <span>Buka di Google Maps</span>
-                </a>
+                  <a
+                    href={mapsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-ed-sky bg-white px-4 font-ed-body text-xs font-semibold text-ed-ink transition-[background-color,transform] duration-150 hover:bg-ed-ice active:scale-[0.98]"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 text-ed-sky-deep" aria-hidden="true" />
+                    <span>Buka di Google Maps</span>
+                  </a>
+                </div>
               </div>
             </div>
           </Reveal>

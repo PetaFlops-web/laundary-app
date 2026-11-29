@@ -35,7 +35,7 @@ export function HeroSection() {
                 <span
                   className="inline-flex items-center rounded-full bg-ed-rose-bg px-3.5 py-1 font-ed-body text-xs font-semibold text-ed-rose-ink"
                 >
-                  Gratis Antar-Jemput
+                  Antar-Jemput
                 </span>
               </div>
 

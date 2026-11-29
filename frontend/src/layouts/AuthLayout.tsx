@@ -43,9 +43,14 @@ export function AuthLayout({
           >
             <Link
               to="/"
-              className="font-ed-heading text-[18px] font-bold tracking-tight text-ed-ink transition-opacity hover:opacity-80"
+              className="inline-flex items-center transition-opacity hover:opacity-85"
+              aria-label="Achilla Laundry — beranda"
             >
-              Achilla Laundry
+              <img
+                src="/achilla-logo-navbar.webp"
+                alt="Achilla Laundry"
+                className="h-8 w-auto object-contain"
+              />
             </Link>
             <Link
               to="/"

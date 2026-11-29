@@ -74,14 +74,15 @@ export function AdminLayout() {
       {/* Sidebar Desktop (Node 1014) */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-line-soft bg-surface md:flex">
         {/* Brand Header */}
-        <div className="flex items-center gap-3 border-b border-line-soft px-6 py-5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-sm">
-            <Shirt className="h-5 w-5" />
-          </span>
-          <div>
-            <span className="text-lg font-bold tracking-tight text-navy">Achilla</span>
-            <p className="text-xs font-medium text-muted">Panel Admin</p>
-          </div>
+        <div className="border-b border-line-soft px-6 py-4">
+          <Link to="/admin/dashboard" className="inline-flex items-center">
+            <img
+              src="/achilla-logo-navbar.webp"
+              alt="Achilla Laundry"
+              className="h-8 w-auto object-contain"
+            />
+          </Link>
+          <p className="mt-1 text-xs font-medium text-muted">Panel Admin</p>
         </div>
 
         {/* Navigation List */}

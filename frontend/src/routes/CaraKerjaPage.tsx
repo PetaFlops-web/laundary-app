@@ -56,7 +56,7 @@ const PROCESS_STEPS: ProcessStep[] = [
     description:
       'Pakaian bersih, wangi, dan terlipat rapi diantar kembali ke alamat atau diambil di outlet.',
     metaIcon: Truck,
-    metaLabel: 'Gratis antar sekitar kampus',
+    metaLabel: 'Antar-Jemput sekitar kampus',
     image: step4Img,
     alt: 'Pakaian bersih diantar kembali ke rumah pelanggan',
   },
@@ -173,7 +173,7 @@ export function CaraKerjaPage() {
                 Siap Jadwalkan Penjemputan Cucian Anda?
               </h2>
               <p className="mt-1.5 font-ed-body text-sm text-ed-body">
-                Mulai dari {regularPrice}/kg, timbang transparan, dan gratis antar-jemput sekitar
+                Mulai dari {regularPrice}/kg, timbang transparan, dan layanan Antar-Jemput sekitar
                 Malahayati.
               </p>
             </div>

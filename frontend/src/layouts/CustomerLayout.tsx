@@ -1,4 +1,4 @@
-import { LogOut, Shirt, User } from 'lucide-react'
+import { LogOut, User } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ErrorBoundary } from '../components/feedback/ErrorBoundary'
 import { Button } from '../components/ui/Button'
@@ -39,11 +39,12 @@ export function CustomerLayout() {
     <div className="flex min-h-screen flex-col bg-canvas">
       <header className="border-b border-line-soft bg-surface">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white">
-              <Shirt className="h-5 w-5" />
-            </span>
-            <span className="text-lg font-bold tracking-tight text-navy">Achilla Laundry</span>
+          <Link to="/" className="inline-flex items-center" aria-label="Achilla Laundry — beranda">
+            <img
+              src="/achilla-logo-navbar.webp"
+              alt="Achilla Laundry"
+              className="h-8 w-auto object-contain"
+            />
           </Link>
 
           <div className="flex items-center gap-3">

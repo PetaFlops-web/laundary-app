@@ -51,7 +51,7 @@ export function CaraKerjaFaq() {
     },
     {
       id: 'area',
-      question: 'Area mana saja yang mendapat gratis antar-jemput?',
+      question: 'Area mana saja yang mendapat layanan Antar-Jemput?',
       answer: `Layanan antar-jemput menjangkau area ${pickupAreaText}. Untuk lokasi di luar radius utama, Anda dapat mengonfirmasi langsung dengan admin lewat WhatsApp atau fitur Chat.`,
     },
     {
