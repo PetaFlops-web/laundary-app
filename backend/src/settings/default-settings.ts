@@ -26,8 +26,8 @@ export const SETTINGS_KEY = 'laundry_settings';
 export const DEFAULT_SETTINGS: LaundrySettings = {
   businessName: 'Achilla Laundry',
   businessAddress: 'Belum diatur',
-  businessPhone: '6280000000000',
-  whatsappNumber: '6280000000000',
+  businessPhone: '6288808338115',
+  whatsappNumber: '6288808338115',
   openingHours: {
     mon: { open: '08:00', close: '20:00', isOpen: true },
     tue: { open: '08:00', close: '20:00', isOpen: true },

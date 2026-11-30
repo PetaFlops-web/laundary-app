@@ -131,7 +131,7 @@ export function ContactSection({ detailed = false, headingLevel = 2 }: ContactSe
     data?.businessAddress && data.businessAddress !== 'Belum diatur'
       ? data.businessAddress
       : 'Jl. Pramuka No. 12, Kemiling — Dekat Universitas Malahayati'
-  const defaultPhone = data?.whatsappNumber || data?.businessPhone || '6280000000000'
+  const defaultPhone = data?.whatsappNumber || data?.businessPhone || '6288808338115'
   const defaultArea = data?.pickupEnabled
     ? data.pickupArea || 'Sekitar Universitas Malahayati & Rajabasa'
     : 'Antar-jemput tidak tersedia saat ini'

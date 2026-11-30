@@ -30,7 +30,7 @@ async function main(): Promise<void> {
   });
 
   const passwordHash = await bcrypt.hash(adminPassword, 12);
-  const adminPhone = process.env.ADMIN_PHONE ?? '6280000000000';
+  const adminPhone = process.env.ADMIN_PHONE;
 
   await prisma.user.upsert({
     where: { email: adminEmail },
@@ -38,7 +38,7 @@ async function main(): Promise<void> {
     create: {
       name: process.env.ADMIN_NAME ?? 'Owner',
       email: adminEmail,
-      phone: adminPhone,
+      phone: adminPhone ?? '6288808338115',
       defaultAddress: process.env.ADMIN_ADDRESS ?? 'Alamat belum diatur',
       passwordHash,
       role: Role.ADMIN,

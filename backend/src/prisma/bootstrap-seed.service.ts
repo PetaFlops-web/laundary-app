@@ -52,7 +52,7 @@ export class BootstrapSeedService implements OnApplicationBootstrap {
       create: {
         name: process.env.ADMIN_NAME || 'Owner',
         email: adminEmail,
-        phone: process.env.ADMIN_PHONE || '6280000000000',
+        phone: process.env.ADMIN_PHONE || '6288808338115',
         defaultAddress: process.env.ADMIN_ADDRESS || 'Alamat belum diatur',
         passwordHash,
         role: Role.ADMIN,
