@@ -2,6 +2,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { OrderStatus, PaymentStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
+import { FonnteService } from '../whatsapp/fonnte.service.js';
 import { MidtransService } from './midtrans.service.js';
 import { PaymentsService } from './payments.service.js';
 
@@ -42,6 +43,7 @@ describe('PaymentsService', () => {
   };
 
   const settingsService = { find: vi.fn() };
+  const fonnteService = { notifyOrderStatusChange: vi.fn().mockResolvedValue(true) };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -53,6 +55,7 @@ describe('PaymentsService', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: MidtransService, useValue: midtrans },
         { provide: SettingsService, useValue: settingsService },
+        { provide: FonnteService, useValue: fonnteService },
       ],
     }).compile();
 
@@ -312,6 +315,13 @@ describe('PaymentsService', () => {
 
       expect(result.status).toBe(PaymentStatus.PAID);
       expect(result.provider).toBe('cash');
+      expect(fonnteService.notifyOrderStatusChange).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orderId: 'order-1',
+          orderCode: 'ORD-AAAA11',
+          status: OrderStatus.PAID,
+        }),
+      );
     });
 
     it('menolak order dengan userId (bukan walk-in)', async () => {
@@ -319,6 +329,39 @@ describe('PaymentsService', () => {
 
       await expect(service.markPaidCash('admin-1', 'order-1')).rejects.toThrow(
         'hanya untuk pesanan walk-in',
+      );
+    });
+  });
+
+  describe('reconcileAllPendingPayments', () => {
+    it('merekonsiliasi seluruh payment PENDING dan mengirim notifikasi LUNAS saat PAID', async () => {
+      prisma.payment.findMany.mockResolvedValue([{ ...mockPayment, order: mockOrder }]);
+      midtrans.getTransactionStatus.mockResolvedValue({
+        transaction_status: 'settlement',
+        fraud_status: 'accept',
+        transaction_id: 'tx-99',
+        payment_type: 'bank_transfer',
+      });
+      midtrans.mapToPaymentStatus.mockReturnValue(PaymentStatus.PAID);
+      midtrans.isPaymentSuccess.mockReturnValue(true);
+      prisma.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) => {
+        const tx = {
+          payment: { update: vi.fn().mockResolvedValue({ ...mockPayment, status: PaymentStatus.PAID }) },
+          order: { update: vi.fn() },
+          orderStatusLog: { create: vi.fn() },
+        };
+        return fn(tx);
+      });
+
+      const res = await service.reconcileAllPendingPayments();
+
+      expect(res).toEqual({ checked: 1, updated: 1 });
+      expect(fonnteService.notifyOrderStatusChange).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orderId: 'order-1',
+          orderCode: 'ORD-AAAA11',
+          status: OrderStatus.PAID,
+        }),
       );
     });
   });

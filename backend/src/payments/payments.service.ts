@@ -4,6 +4,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   OrderStatus,
@@ -14,6 +15,7 @@ import {
 import { PaginationMetaDto } from '../common/dto/pagination.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
+import { FonnteService } from '../whatsapp/fonnte.service.js';
 import {
   MidtransService,
   type MidtransNotification,
@@ -29,6 +31,7 @@ export class PaymentsService {
     private readonly prisma: PrismaService,
     private readonly midtrans: MidtransService,
     private readonly settingsService: SettingsService,
+    @Optional() private readonly fonnte?: FonnteService,
   ) {}
 
   // ─── Customer: Buat pembayaran (FR-40) ─────────────────────────────
@@ -140,6 +143,15 @@ export class PaymentsService {
       notification.fraud_status,
     );
 
+    let paidOrderToNotify: {
+      id: string;
+      code: string;
+      customerName: string;
+      customerPhone: string;
+      totalPrice?: { toString(): string } | string | number | null;
+      grossAmount?: { toString(): string } | string | number | null;
+    } | null = null;
+
     // Semua akses DB dalam SATU transaksi interaktif — termasuk pencatatan
     // event webhook — supaya kegagalan di tengah proses me-rollback seluruh
     // perubahan (termasuk baris event), sehingga retry Midtrans tidak di-skip.
@@ -228,15 +240,58 @@ export class PaymentsService {
             note: `Pembayaran ${notification.payment_type} diterima via Midtrans`,
           },
         });
+
+        paidOrderToNotify = {
+          id: payment.order.id,
+          code: payment.order.code,
+          customerName: payment.order.customerName,
+          customerPhone: payment.order.customerPhone,
+          totalPrice: payment.order.totalPrice,
+          grossAmount: payment.grossAmount,
+        };
       }
     });
+
+    if (paidOrderToNotify) {
+      this.emitPaidNotification(paidOrderToNotify);
+    }
   }
 
-  // ─── Helper internal rekonsiliasi status pembayaran PENDING ───────
+  // ─── Helper internal & terjadwal rekonsiliasi status PENDING ───────
+
+  /** Rekonsiliasi seluruh transaksi PENDING dengan status terbaru Midtrans (dipanggil cron B-9). */
+  async reconcileAllPendingPayments(limit = 50): Promise<{ checked: number; updated: number }> {
+    const pendingPayments = await this.prisma.payment.findMany({
+      where: { status: PaymentStatus.PENDING },
+      orderBy: { createdAt: 'asc' },
+      take: limit,
+      include: { order: true },
+    });
+
+    let updatedCount = 0;
+    for (const payment of pendingPayments) {
+      if (!payment.order) {
+        continue;
+      }
+      const after = await this.reconcilePendingPayment(payment, payment.order);
+      if (after.status !== PaymentStatus.PENDING) {
+        updatedCount += 1;
+      }
+    }
+
+    return { checked: pendingPayments.length, updated: updatedCount };
+  }
 
   private async reconcilePendingPayment(
     payment: Payment,
-    order: { id: string; status: OrderStatus },
+    order: {
+      id: string;
+      status: OrderStatus;
+      code?: string;
+      customerName?: string;
+      customerPhone?: string;
+      totalPrice?: { toString(): string } | string | number | null;
+    },
   ): Promise<Payment> {
     if (payment.status !== PaymentStatus.PENDING) {
       return payment;
@@ -254,6 +309,8 @@ export class PaymentsService {
       );
 
       if (newStatus !== PaymentStatus.PENDING) {
+        let transitionedToPaid = false;
+
         const updated = await this.prisma.$transaction(async (tx) => {
           const p = await tx.payment.update({
             where: { id: payment.id },
@@ -279,10 +336,23 @@ export class PaymentsService {
                 note: 'Pembayaran dikonfirmasi via rekonsiliasi Midtrans',
               },
             });
+
+            transitionedToPaid = true;
           }
 
           return p;
         });
+
+        if (transitionedToPaid && order.code && order.customerName && order.customerPhone) {
+          this.emitPaidNotification({
+            id: order.id,
+            code: order.code,
+            customerName: order.customerName,
+            customerPhone: order.customerPhone,
+            totalPrice: order.totalPrice,
+            grossAmount: payment.grossAmount,
+          });
+        }
 
         return updated;
       }
@@ -454,6 +524,39 @@ export class PaymentsService {
       return p;
     });
 
+    this.emitPaidNotification({
+      id: order.id,
+      code: order.code,
+      customerName: order.customerName,
+      customerPhone: order.customerPhone,
+      totalPrice: order.totalPrice,
+      grossAmount: payment.grossAmount,
+    });
+
     return PaymentResponseDto.from(payment);
+  }
+
+  private emitPaidNotification(order: {
+    id: string;
+    code: string;
+    customerName: string;
+    customerPhone: string;
+    totalPrice?: { toString(): string } | string | number | null;
+    grossAmount?: { toString(): string } | string | number | null;
+  }): void {
+    if (!this.fonnte) {
+      return;
+    }
+
+    const amount = order.totalPrice ?? order.grossAmount;
+    void this.fonnte.notifyOrderStatusChange({
+      orderId: order.id,
+      orderCode: order.code,
+      customerName: order.customerName,
+      customerPhone: order.customerPhone,
+      serviceName: 'Laundry',
+      status: OrderStatus.PAID,
+      totalPrice: amount !== null && amount !== undefined ? String(amount) : null,
+    });
   }
 }

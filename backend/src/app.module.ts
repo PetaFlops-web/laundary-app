@@ -15,9 +15,11 @@ import { MailModule } from './mail/mail.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { SchedulerModule } from './scheduler/scheduler.module.js';
 import { ServicesModule } from './services/services.module.js';
 import { SettingsModule } from './settings/settings.module.js';
 import { UsersModule } from './users/users.module.js';
+import { WhatsappModule } from './whatsapp/whatsapp.module.js';
 
 @Module({
   imports: [
@@ -37,6 +39,7 @@ import { UsersModule } from './users/users.module.js';
     PrismaModule,
     HealthModule,
     MailModule,
+    WhatsappModule,
     UsersModule,
     AuthModule,
     ServicesModule,
@@ -46,6 +49,7 @@ import { UsersModule } from './users/users.module.js';
     OrdersModule,
     CouriersModule,
     PaymentsModule,
+    SchedulerModule,
     DashboardModule,
   ],
   providers: [

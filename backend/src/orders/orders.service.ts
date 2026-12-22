@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   BookingStatus,
@@ -15,6 +16,7 @@ import { PaginationMetaDto } from '../common/dto/pagination.dto.js';
 import { generateOrderCode } from '../common/utils/crypto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
+import { FonnteService } from '../whatsapp/fonnte.service.js';
 import { OrderResponseDto } from './dto/order-response.dto.js';
 import type {
   CreateOrderDto,
@@ -43,6 +45,7 @@ export class OrdersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly settingsService: SettingsService,
+    @Optional() private readonly fonnte?: FonnteService,
   ) {}
 
   // ─── Admin: Buat pesanan ───────────────────────────────────────────
@@ -135,6 +138,8 @@ export class OrdersService {
 
       return created;
     });
+
+    this.emitOrderStatusNotification(order);
 
     return OrderResponseDto.from(order);
   }
@@ -257,6 +262,8 @@ export class OrdersService {
       return o;
     });
 
+    this.emitOrderStatusNotification(updated);
+
     return OrderResponseDto.from(updated);
   }
 
@@ -320,6 +327,8 @@ export class OrdersService {
 
       return o;
     });
+
+    this.emitOrderStatusNotification(updated);
 
     return OrderResponseDto.from(updated);
   }
@@ -473,11 +482,28 @@ export class OrdersService {
     });
 
     // Re-fetch agar delivery data ter-update di response
-    if (target === OrderStatus.OUT_FOR_DELIVERY || target === OrderStatus.DELIVERED) {
-      return this.findOneAdmin(id);
-    }
+    const result =
+      target === OrderStatus.OUT_FOR_DELIVERY || target === OrderStatus.DELIVERED
+        ? await this.findOneAdmin(id)
+        : OrderResponseDto.from(updated);
 
-    return OrderResponseDto.from(updated);
+    this.emitOrderStatusNotification(
+      {
+        id: result.id,
+        code: result.code,
+        customerName: result.customerName,
+        customerPhone: result.customerPhone,
+        status: result.status,
+        weightKg: result.weightKg,
+        totalPrice: result.totalPrice,
+        deliveryAddress: result.deliveryAddress,
+        service: result.service ?? updated.service,
+        delivery: result.delivery,
+      },
+      dto.note,
+    );
+
+    return result;
   }
 
   // ─── Customer: Pesanan saya ───────────────────────────────────────
@@ -642,6 +668,43 @@ export class OrdersService {
         `Transisi status tidak valid: ${current} → ${target}`,
       );
     }
+  }
+
+  private emitOrderStatusNotification(
+    order: {
+      id: string;
+      code: string;
+      customerName: string;
+      customerPhone: string;
+      status: OrderStatus;
+      weightKg?: { toString(): string } | string | number | null;
+      totalPrice?: { toString(): string } | string | number | null;
+      deliveryAddress?: string | null;
+      service?: { name?: string; unit?: string | null } | null;
+      delivery?: { courierName?: string | null; courierPhone?: string | null } | null;
+    },
+    note?: string | null,
+  ): void {
+    if (!this.fonnte) {
+      return;
+    }
+
+    void this.fonnte.notifyOrderStatusChange({
+      orderId: order.id,
+      orderCode: order.code,
+      customerName: order.customerName,
+      customerPhone: order.customerPhone,
+      serviceName: order.service?.name ?? 'Laundry',
+      status: order.status,
+      weightKg: order.weightKg !== null && order.weightKg !== undefined ? String(order.weightKg) : null,
+      unit: order.service?.unit ?? 'KG',
+      totalPrice:
+        order.totalPrice !== null && order.totalPrice !== undefined ? String(order.totalPrice) : null,
+      deliveryAddress: order.deliveryAddress,
+      courierName: order.delivery?.courierName,
+      courierPhone: order.delivery?.courierPhone,
+      note,
+    });
   }
 
   private async generateUniqueCode(): Promise<string> {

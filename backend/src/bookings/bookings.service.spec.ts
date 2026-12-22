@@ -2,6 +2,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { BookingStatus, FulfillmentType, HandoverType, Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
+import { FonnteService } from '../whatsapp/fonnte.service.js';
 import { BookingsService } from './bookings.service.js';
 
 describe('BookingsService', () => {
@@ -33,6 +34,7 @@ describe('BookingsService', () => {
   };
 
   const settingsService = { find: vi.fn() };
+  const fonnteService = { notifyBookingStatus: vi.fn().mockResolvedValue(true) };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -43,6 +45,7 @@ describe('BookingsService', () => {
         BookingsService,
         { provide: PrismaService, useValue: prisma },
         { provide: SettingsService, useValue: settingsService },
+        { provide: FonnteService, useValue: fonnteService },
       ],
     }).compile();
 

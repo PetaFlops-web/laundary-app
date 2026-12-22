@@ -7,6 +7,7 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
+import { FonnteService } from '../whatsapp/fonnte.service.js';
 import { OrdersService } from './orders.service.js';
 
 describe('OrdersService', () => {
@@ -30,6 +31,7 @@ describe('OrdersService', () => {
   };
 
   const settingsService = { find: vi.fn() };
+  const fonnteService = { notifyOrderStatusChange: vi.fn().mockResolvedValue(true) };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -41,6 +43,7 @@ describe('OrdersService', () => {
         OrdersService,
         { provide: PrismaService, useValue: prisma },
         { provide: SettingsService, useValue: settingsService },
+        { provide: FonnteService, useValue: fonnteService },
       ],
     }).compile();
 

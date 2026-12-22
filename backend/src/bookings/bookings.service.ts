@@ -3,12 +3,14 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { BookingStatus, FulfillmentType, HandoverType, type Prisma } from '@prisma/client';
 import { PaginationMetaDto } from '../common/dto/pagination.dto.js';
 import { generateBookingCode } from '../common/utils/crypto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
+import { FonnteService } from '../whatsapp/fonnte.service.js';
 import { BookingResponseDto } from './dto/booking-response.dto.js';
 import type { CreateBookingDto, QueryBookingsDto, UpdateBookingStatusDto } from './dto/booking.dto.js';
 
@@ -17,6 +19,7 @@ export class BookingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly settingsService: SettingsService,
+    @Optional() private readonly fonnte?: FonnteService,
   ) {}
 
   async create(userId: string, dto: CreateBookingDto): Promise<BookingResponseDto> {
@@ -276,6 +279,19 @@ export class BookingsService {
       },
       include: { service: true, user: true, pickupCourier: true },
     });
+
+    if (updated.user?.phone) {
+      void this.fonnte?.notifyBookingStatus({
+        customerName: updated.user.name,
+        customerPhone: updated.user.phone,
+        bookingCode: updated.code,
+        serviceName: updated.service?.name ?? 'Laundry',
+        status: updated.status,
+        rejectionReason: updated.rejectionReason,
+        pickupCourierName: updated.pickupCourierName,
+        pickupCourierPhone: updated.pickupCourierPhone,
+      });
+    }
 
     return BookingResponseDto.from(updated);
   }

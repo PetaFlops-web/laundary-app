@@ -95,10 +95,23 @@ export class EnvironmentVariables {
   @IsOptional()
   SMTP_FROM?: string;
 
-  /** URL Frontend untuk pembuatan tautan email (reset password) */
+  /** URL Frontend untuk pembuatan tautan email & WhatsApp (reset password, tagihan, nota) */
   @IsString()
   @IsOptional()
   FRONTEND_URL?: string;
+
+  /** Konfigurasi WhatsApp Gateway (Fonnte) */
+  @IsString()
+  @IsOptional()
+  FONNTE_TOKEN?: string;
+
+  @IsString()
+  @IsOptional()
+  FONNTE_COUNTRY_CODE?: string;
+
+  @IsString()
+  @IsOptional()
+  FONNTE_API_URL?: string;
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {

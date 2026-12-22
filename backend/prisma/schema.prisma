@@ -185,13 +185,15 @@ model Order {
   suggestedPrice  Decimal?    @db.Decimal(12, 2)
   totalPrice      Decimal?    @db.Decimal(12, 2)
   priceNote       String?
-  pickedUpAt      DateTime    @default(now())
-  weighedAt       DateTime?
-  pricedAt        DateTime?
-  paidAt          DateTime?
-  completedAt     DateTime?
-  deliveredAt     DateTime?
-  notes           String?
+  pickedUpAt               DateTime    @default(now())
+  weighedAt                DateTime?
+  pricedAt                 DateTime?
+  paidAt                   DateTime?
+  completedAt              DateTime?
+  deliveredAt              DateTime?
+  paymentReminderSentAt    DateTime?
+  selfPickupReminderSentAt DateTime?
+  notes                    String?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
