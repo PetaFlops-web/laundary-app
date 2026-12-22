@@ -118,7 +118,7 @@ export class MailService {
       </div>
     </div>
     <div class="footer">
-      &copy; ${new Date().getFullYear()} Achilla Laundry. Jl. Terusan Ryacudu, Sekitar Univ. Malahayati, Bandar Lampung.
+      &copy; ${new Date().getFullYear()} Achilla Laundry. Jl. Pramuka No. 60, Depan Universitas Malahayati, Bandar Lampung.
     </div>
   </div>
 </body>

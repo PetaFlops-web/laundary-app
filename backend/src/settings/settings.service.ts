@@ -117,8 +117,8 @@ export class SettingsService {
       ) {
         const e = entry as Record<string, unknown>;
         result[day] = {
-          open: typeof e.open === 'string' ? e.open : '08:00',
-          close: typeof e.close === 'string' ? e.close : '20:00',
+          open: typeof e.open === 'string' ? e.open : '07:30',
+          close: typeof e.close === 'string' ? e.close : '21:00',
           isOpen: typeof e.isOpen === 'boolean' ? e.isOpen : true,
         };
       }

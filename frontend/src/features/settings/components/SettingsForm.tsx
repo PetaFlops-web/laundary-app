@@ -20,7 +20,7 @@ import {
 
 const defaultHours = (): SettingsFormInput['openingHours'] =>
   Object.fromEntries(
-    DAY_ORDER.map((day) => [day, { open: '08:00', close: '20:00', isOpen: 'true' }]),
+    DAY_ORDER.map((day) => [day, { open: '07:30', close: '21:00', isOpen: 'true' }]),
   ) as SettingsFormInput['openingHours']
 
 const EMPTY: SettingsFormInput = {
@@ -82,8 +82,8 @@ export function SettingsForm() {
         DAY_ORDER.map((day) => [
           day,
           {
-            open: data.openingHours?.[day]?.open ?? '08:00',
-            close: data.openingHours?.[day]?.close ?? '20:00',
+            open: data.openingHours?.[day]?.open ?? '07:30',
+            close: data.openingHours?.[day]?.close ?? '21:00',
             isOpen: data.openingHours?.[day]?.isOpen ? 'true' : 'false',
           },
         ]),

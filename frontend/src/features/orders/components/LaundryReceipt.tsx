@@ -41,9 +41,9 @@ export function LaundryReceipt({ order, payment }: LaundryReceiptProps) {
   const businessAddress =
     settings?.businessAddress && settings.businessAddress !== 'Belum diatur'
       ? settings.businessAddress
-      : 'Jl. Terusan Ryacudu, Sekitar Univ. Malahayati, Bandar Lampung'
+      : 'Jl. Pramuka No. 60, Depan Universitas Malahayati, Bandar Lampung'
   const businessPhone =
-    settings?.whatsappNumber || settings?.businessPhone || '0812-3456-7890'
+    settings?.whatsappNumber || settings?.businessPhone || '6282375123393'
 
   return (
     <div className="mx-auto w-full max-w-md rounded-2xl border border-line-soft bg-surface p-6 font-mono text-xs text-navy shadow-md sm:p-7 print:m-0 print:w-full print:max-w-none print:rounded-none print:border-none print:bg-white print:p-0 print:text-black print:shadow-none">

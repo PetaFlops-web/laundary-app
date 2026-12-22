@@ -149,7 +149,7 @@ export function QuickPickupForm() {
                 setTypedAddress(e.target.value)
                 if (addressError) setAddressError(null)
               }}
-              placeholder="Contoh: Jl. Pramuka No. 12, Rajabasa"
+              placeholder="Contoh: Jl. Pramuka No. 60, Kemiling"
               className="mt-1.5 h-10 w-full rounded-xl border border-ed-sky-soft bg-white px-3 font-ed-body text-sm text-ed-ink placeholder:text-ed-muted focus:border-ed-sky-deep focus:outline-none focus:ring-2 focus:ring-ed-sky-soft/40"
             />
             {addressError && (

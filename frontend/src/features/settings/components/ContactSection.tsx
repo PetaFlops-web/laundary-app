@@ -23,7 +23,7 @@ import type { DayKey, OpeningHour } from '../types/settings.dto'
 
 const DAY_ORDER: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 
-/** Format satu entri jam buka menjadi teks ringkas (`08:00 – 20:00` atau `Tutup`). */
+/** Format satu entri jam buka menjadi teks ringkas (`07:30 – 21:00` atau `Tutup`). */
 function formatHourRange(hour: OpeningHour | undefined, fallback: string): string {
   if (!hour) return fallback
   return hour.isOpen ? `${hour.open} – ${hour.close}` : 'Tutup'
@@ -40,7 +40,7 @@ function buildHomeHoursCards(
 ): [HomeHoursCard, HomeHoursCard] {
   if (!openingHours) {
     return [
-      { label: 'Senin', value: '08:00 – 20:00' },
+      { label: 'Senin', value: '07:30 – 21:00' },
       { label: 'Selasa – Minggu', value: 'Konfirmasi WA' },
     ]
   }
@@ -50,16 +50,16 @@ function buildHomeHoursCards(
   // Bila baru Senin yang diset di database (pola awal backend), tampilkan kartu ringkas sesuai FigCraft
   if (definedDays.length === 1 && definedDays[0] === 'mon') {
     return [
-      { label: 'Senin', value: formatHourRange(openingHours.mon, '08:00 – 20:00') },
+      { label: 'Senin', value: formatHourRange(openingHours.mon, '07:30 – 21:00') },
       { label: 'Selasa – Minggu', value: 'Konfirmasi WA' },
     ]
   }
 
-  const weekdayRange = formatHourRange(openingHours.mon, '08:00 – 20:00')
+  const weekdayRange = formatHourRange(openingHours.mon, '07:30 – 21:00')
   const weekendRange = openingHours.sun?.isOpen
     ? formatHourRange(openingHours.sun, 'Tutup')
     : openingHours.sat
-      ? `Sabtu ${formatHourRange(openingHours.sat, '08:00 – 16:00')}`
+      ? `Sabtu ${formatHourRange(openingHours.sat, '07:30 – 21:00')}`
       : 'Konfirmasi WA'
 
   return [
@@ -130,8 +130,8 @@ export function ContactSection({ detailed = false, headingLevel = 2 }: ContactSe
   const defaultAddress =
     data?.businessAddress && data.businessAddress !== 'Belum diatur'
       ? data.businessAddress
-      : 'Jl. Pramuka No. 12, Kemiling — Dekat Universitas Malahayati'
-  const defaultPhone = data?.whatsappNumber || data?.businessPhone || '6288808338115'
+      : 'Jl. Pramuka No. 60, Depan Universitas Malahayati, Bandar Lampung'
+  const defaultPhone = data?.whatsappNumber || data?.businessPhone || '6282375123393'
   const defaultArea = data?.pickupEnabled
     ? data.pickupArea || 'Sekitar Universitas Malahayati & Rajabasa'
     : 'Antar-jemput tidak tersedia saat ini'
