@@ -10,6 +10,7 @@ export interface SnapTransactionRequest {
   customerFirstName: string;
   customerEmail: string;
   customerPhone: string;
+  finishCallbackUrl?: string;
 }
 
 export interface SnapTransactionResponse {
@@ -94,7 +95,7 @@ export class MidtransService {
    * Buat transaksi Snap → return token + redirect_url.
    */
   async createSnapTransaction(req: SnapTransactionRequest): Promise<SnapTransactionResponse> {
-    const body = {
+    const body: Record<string, unknown> = {
       transaction_details: {
         order_id: req.orderId,
         gross_amount: req.grossAmount,
@@ -105,6 +106,10 @@ export class MidtransService {
         phone: req.customerPhone,
       },
     };
+
+    if (req.finishCallbackUrl) {
+      body.callbacks = { finish: req.finishCallbackUrl };
+    }
 
     const res = await this.fetchWithTimeout(`${this.snapBaseUrl}/transactions`, {
       method: 'POST',

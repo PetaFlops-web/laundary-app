@@ -386,4 +386,25 @@ describe('OrdersService', () => {
       );
     });
   });
+
+  describe('findMyOrderById', () => {
+    it('mendukung pencarian berdasarkan UUID, code order, atau providerOrderId Midtrans', async () => {
+      prisma.order.findFirst.mockResolvedValue({ ...baseOrder, service: mockService, user: null });
+
+      await service.findMyOrderById('user-1', 'ORD-AAAA11-17982900');
+
+      expect(prisma.order.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            userId: 'user-1',
+            OR: [
+              { id: 'ORD-AAAA11-17982900' },
+              { code: 'ORD-AAAA11-17982900' },
+              { payments: { some: { providerOrderId: 'ORD-AAAA11-17982900' } } },
+            ],
+          }),
+        }),
+      );
+    });
+  });
 });

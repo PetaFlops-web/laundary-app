@@ -78,6 +78,10 @@ export class PaymentsService {
     const grossAmount = Math.round(Number(order.totalPrice));
     const settings = await this.settingsService.find();
     const providerOrderId = `${order.code}-${Date.now()}`;
+    const frontendUrl = (process.env.FRONTEND_URL || 'https://achila-laundary.web.id').replace(
+      /\/+$/,
+      '',
+    );
 
     const snap = await this.midtrans.createSnapTransaction({
       orderId: providerOrderId,
@@ -85,6 +89,7 @@ export class PaymentsService {
       customerFirstName: order.customerName,
       customerEmail: order.user?.email ?? '',
       customerPhone: order.customerPhone,
+      finishCallbackUrl: `${frontendUrl}/orders/${order.id}/payment/success`,
     });
 
     const expiresAt = new Date();
@@ -370,7 +375,14 @@ export class PaymentsService {
     orderId: string,
   ): Promise<PaymentResponseDto | null> {
     const order = await this.prisma.order.findFirst({
-      where: { id: orderId, userId },
+      where: {
+        userId,
+        OR: [
+          { id: orderId },
+          { code: orderId },
+          { payments: { some: { providerOrderId: orderId } } },
+        ],
+      },
     });
 
     if (!order) {

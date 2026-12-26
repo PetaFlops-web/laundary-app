@@ -555,7 +555,14 @@ export class OrdersService {
 
   async findMyOrderById(userId: string, id: string): Promise<OrderResponseDto> {
     const order = await this.prisma.order.findFirst({
-      where: { id, userId },
+      where: {
+        userId,
+        OR: [
+          { id },
+          { code: id },
+          { payments: { some: { providerOrderId: id } } },
+        ],
+      },
       include: ORDER_INCLUDE_FULL,
     });
 

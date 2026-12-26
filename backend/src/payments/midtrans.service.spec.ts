@@ -55,4 +55,30 @@ describe('MidtransService', () => {
       expect(service.isPaymentSuccess('expire')).toBe(false);
     });
   });
+
+  describe('createSnapTransaction', () => {
+    it('mengirim callbacks.finish saat finishCallbackUrl diisi', async () => {
+      process.env.MIDTRANS_SERVER_KEY = 'Mid-server-test';
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ token: 'tok-1', redirect_url: 'https://app.midtrans.com/snap/v4/redirection/1' }),
+      });
+      vi.stubGlobal('fetch', fetchMock);
+
+      await service.createSnapTransaction({
+        orderId: 'ORD-1-123',
+        grossAmount: 5000,
+        customerFirstName: 'Budi',
+        customerEmail: 'budi@example.com',
+        customerPhone: '081234567890',
+        finishCallbackUrl: 'https://achila-laundary.web.id/orders/uuid-1/payment/success',
+      });
+
+      const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+      expect(body.callbacks).toEqual({
+        finish: 'https://achila-laundary.web.id/orders/uuid-1/payment/success',
+      });
+      vi.unstubAllGlobals();
+    });
+  });
 });

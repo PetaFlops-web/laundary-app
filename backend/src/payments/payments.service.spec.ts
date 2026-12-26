@@ -111,7 +111,11 @@ describe('PaymentsService', () => {
       const result = await service.createPayment('user-1', 'order-1');
 
       expect(result.status).toBe(PaymentStatus.PENDING);
-      expect(midtrans.createSnapTransaction).toHaveBeenCalledTimes(1);
+      expect(midtrans.createSnapTransaction).toHaveBeenCalledWith(
+        expect.objectContaining({
+          finishCallbackUrl: expect.stringContaining('/orders/order-1/payment/success'),
+        }),
+      );
     });
 
     it('menolak order bukan AWAITING_PAYMENT', async () => {
