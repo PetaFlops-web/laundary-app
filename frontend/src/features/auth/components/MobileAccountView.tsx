@@ -166,45 +166,40 @@ export function MobileAccountView({
                   style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}
                   className="animate-ed-fade-up space-y-2.5 rounded-3xl border border-ed-sky-soft/75 bg-white p-4 transition-transform duration-150 active:scale-[0.99]"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <Link
-                      to={`/orders/${order.id}`}
-                      className="font-ed-mono text-sm font-bold text-ed-ink hover:text-ed-sky-deep"
-                    >
-                      {order.code}
-                    </Link>
-                    <span
-                      className={cn(
-                        'inline-flex items-center rounded-full px-2.5 py-0.5 font-ed-body text-[11px] font-semibold',
-                        order.status === 'AWAITING_PAYMENT'
-                          ? 'bg-ed-rose-bg text-ed-rose-ink'
-                          : isFinished
-                            ? 'border border-ed-sky-soft bg-ed-bg text-ed-body'
-                            : 'bg-ed-ice text-ed-sky-deep',
-                      )}
-                    >
-                      {ORDER_STATUS_LABEL[order.status]}
-                    </span>
-                  </div>
+                  <Link
+                    to={`/orders/${order.id}`}
+                    className="block space-y-2 focus:outline-none"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-ed-mono text-sm font-bold text-ed-ink">
+                        {order.code}
+                      </span>
+                      <span
+                        className={cn(
+                          'inline-flex items-center rounded-full px-2.5 py-0.5 font-ed-body text-[11px] font-semibold',
+                          order.status === 'AWAITING_PAYMENT'
+                            ? 'bg-ed-rose-bg text-ed-rose-ink'
+                            : isFinished
+                              ? 'border border-ed-sky-soft bg-ed-bg text-ed-body'
+                              : 'bg-ed-ice text-ed-sky-deep',
+                        )}
+                      >
+                        {ORDER_STATUS_LABEL[order.status]}
+                      </span>
+                    </div>
 
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-ed-body text-xs text-ed-body">
-                      {order.service?.name ?? 'Layanan'} ·{' '}
-                      {order.weightKg ? `${order.weightKg} ${unit}` : 'Belum ditimbang'}
-                    </p>
-                    <p className="font-ed-mono text-sm font-bold text-ed-sky-deep">
-                      {order.totalPrice ? formatIDR(order.totalPrice) : '—'}
-                    </p>
-                  </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-ed-body text-xs text-ed-body">
+                        {order.service?.name ?? 'Layanan'} ·{' '}
+                        {order.weightKg ? `${order.weightKg} ${unit}` : 'Belum ditimbang'}
+                      </p>
+                      <p className="font-ed-mono text-sm font-bold text-ed-sky-deep">
+                        {order.totalPrice ? formatIDR(order.totalPrice) : '—'}
+                      </p>
+                    </div>
+                  </Link>
 
                   <div className="flex items-center justify-between gap-2 border-t border-ed-sky-soft/40 pt-2.5 text-xs">
-                    <Link
-                      to={`/orders/${order.id}`}
-                      className="truncate font-ed-body text-ed-muted hover:text-ed-ink"
-                    >
-                      {order.deliveryAddress || 'Lihat detail pesanan →'}
-                    </Link>
-
                     {order.status === 'DELIVERED' ? (
                       <Link
                         to={`/booking?serviceId=${order.serviceId}`}
@@ -221,6 +216,18 @@ export function MobileAccountView({
                         <span>Chat Admin</span>
                       </Link>
                     )}
+
+                    <Link
+                      to={`/orders/${order.id}`}
+                      className={cn(
+                        'inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3.5 font-ed-body text-xs font-semibold transition-colors',
+                        order.status === 'AWAITING_PAYMENT'
+                          ? 'bg-ed-coral text-ed-coral-ink hover:bg-ed-coral-hover'
+                          : 'border border-ed-sky bg-white text-ed-ink hover:bg-ed-ice',
+                      )}
+                    >
+                      {order.status === 'AWAITING_PAYMENT' ? 'Bayar Sekarang' : 'Lihat Detail'}
+                    </Link>
                   </div>
                 </article>
               )

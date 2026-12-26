@@ -162,14 +162,18 @@ export function OrderPaymentPanel({ order }: OrderPaymentPanelProps) {
         </div>
       )}
 
-      {canPay && !payment && (
+      {canPay &&
+        (!payment ||
+          payment.status === 'EXPIRED' ||
+          payment.status === 'FAILED' ||
+          payment.status === 'CANCELLED') && (
         <button
           type="button"
           disabled={createPayment.isPending}
           onClick={handlePay}
           className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full bg-ed-coral px-5 font-ed-body text-sm font-semibold text-ed-coral-ink transition-colors hover:bg-ed-coral-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {createPayment.isPending ? 'Memproses…' : 'Bayar Sekarang'}
+          {createPayment.isPending ? 'Memproses…' : payment ? 'Bayar Ulang' : 'Bayar Sekarang'}
         </button>
       )}
 

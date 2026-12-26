@@ -396,9 +396,16 @@ export function ProfilPage() {
                             </Link>
                             <Link
                               to={`/orders/${order.id}`}
-                              className="inline-flex h-9 items-center gap-1 rounded-full border border-ed-sky bg-white px-4 font-ed-body text-xs font-semibold text-ed-ink transition-colors hover:bg-ed-ice"
+                              className={cn(
+                                'inline-flex h-9 items-center gap-1 rounded-full px-4 font-ed-body text-xs font-semibold transition-colors',
+                                order.status === 'AWAITING_PAYMENT'
+                                  ? 'bg-ed-coral text-ed-coral-ink hover:bg-ed-coral-hover'
+                                  : 'border border-ed-sky bg-white text-ed-ink hover:bg-ed-ice',
+                              )}
                             >
-                              <span>Detail</span>
+                              <span>
+                                {order.status === 'AWAITING_PAYMENT' ? 'Bayar Sekarang' : 'Detail'}
+                              </span>
                               <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
                           </div>
