@@ -1,5 +1,6 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { BookingStatus, OrderStatus } from '@prisma/client';
+import type { OpeningHoursEntry } from '../settings/default-settings.js';
 import { SettingsService } from '../settings/settings.service.js';
 
 export interface BookingStatusNotificationInput {
@@ -159,12 +160,13 @@ export class FonnteService {
 
   /** Mengirim notifikasi otomatis setiap perubahan status pesanan ke pelanggan. */
   async notifyOrderStatusChange(input: OrderStatusNotificationInput): Promise<boolean> {
-    const { businessName, businessAddress } = await this.getBusinessMeta();
+    const { businessName, businessAddress, openingHoursText } = await this.getBusinessMeta();
     const frontendUrl = this.getFrontendUrl();
     const orderLink = `${frontendUrl}/orders/${input.orderId}`;
     const message = this.buildOrderStatusMessage(input, {
       businessName,
       businessAddress,
+      openingHoursText,
       orderLink,
       receiptLink: `${orderLink}/payment/success`,
     });
@@ -195,12 +197,13 @@ export class FonnteService {
 
   /** Mengirim pengingat ambil cucian otomatis (pesanan COMPLETED melewati batas hari). */
   async sendSelfPickupReminder(input: ReminderNotificationInput): Promise<boolean> {
-    const { businessName, businessAddress } = await this.getBusinessMeta();
+    const { businessName, businessAddress, openingHoursText } = await this.getBusinessMeta();
 
     const message =
       `Halo *${input.customerName}*,\n` +
-      `Cucian Anda *(${input.orderCode})* sudah selesai diproses, bersih, dan wangi. Silakan mengambil cucian Anda di outlet kami:\n` +
-      `${businessAddress}\n\n` +
+      `Pengingat ambil cucian: pesanan *(${input.orderCode})* sudah selesai diproses, bersih, dan wangi. Silakan mengambil cucian Anda di outlet kami:\n` +
+      `${businessAddress}\n` +
+      `Jam buka: ${openingHoursText}\n\n` +
       `Terima kasih — *${businessName}*`;
 
     return this.sendMessage(input.customerPhone, message);
@@ -208,7 +211,13 @@ export class FonnteService {
 
   private buildOrderStatusMessage(
     input: OrderStatusNotificationInput,
-    ctx: { businessName: string; businessAddress: string; orderLink: string; receiptLink: string },
+    ctx: {
+      businessName: string;
+      businessAddress: string;
+      openingHoursText: string;
+      orderLink: string;
+      receiptLink: string;
+    },
   ): string | null {
     const unitLabel = input.unit === 'ITEM' ? 'item' : 'kg';
     const amountText = this.formatIDR(input.totalPrice);
@@ -227,7 +236,7 @@ export class FonnteService {
         `Terima kasih *${input.customerName}*!\nPembayaran pesanan *${input.orderCode}* sebesar *${amountText}* telah *LUNAS*. Cucian Anda segera kami proses.\n\nLihat nota digital resmi:\n${ctx.receiptLink}\n\n*${ctx.businessName}*`,
       [OrderStatus.COMPLETED]: input.deliveryAddress
         ? `Halo *${input.customerName}*,\nCucian pesanan *${input.orderCode}* sudah *SELESAI* dan sedang dipersiapkan untuk diantar ke alamat Anda.\n\n*${ctx.businessName}*`
-        : `Halo *${input.customerName}*,\nCucian pesanan *${input.orderCode}* sudah *SELESAI* dan siap diambil di *${ctx.businessAddress}*.\n\n*${ctx.businessName}*`,
+        : `Halo *${input.customerName}*,\nCucian pesanan *${input.orderCode}* sudah *SELESAI* dan siap diambil di *${ctx.businessAddress}*.\nJam buka: ${ctx.openingHoursText}\n\n*${ctx.businessName}*`,
       [OrderStatus.OUT_FOR_DELIVERY]:
         `Halo *${input.customerName}*,\nCucian pesanan *${input.orderCode}* sedang *DIANTAR*${courierText} menuju alamat Anda${input.deliveryAddress ? ` (${input.deliveryAddress})` : ''}.\n\n*${ctx.businessName}*`,
       [OrderStatus.DELIVERED]:
@@ -256,7 +265,13 @@ export class FonnteService {
     return meta.businessName;
   }
 
-  private async getBusinessMeta(): Promise<{ businessName: string; businessAddress: string }> {
+  private async getBusinessMeta(): Promise<{
+    businessName: string;
+    businessAddress: string;
+    openingHoursText: string;
+  }> {
+    const fallbackAddress = 'Jl. Pramuka No. 60, Depan Universitas Malahayati, Bandar Lampung';
+    const fallbackHours = '07:30–21:00';
     try {
       const settings = await this.settingsService?.find();
       return {
@@ -264,13 +279,56 @@ export class FonnteService {
         businessAddress:
           settings?.businessAddress && settings.businessAddress !== 'Belum diatur'
             ? settings.businessAddress
-            : 'Jl. Pramuka No. 60, Depan Universitas Malahayati, Bandar Lampung',
+            : fallbackAddress,
+        openingHoursText: this.formatOpeningHoursText(settings?.openingHours, fallbackHours),
       };
     } catch {
       return {
         businessName: 'Achilla Laundry',
-        businessAddress: 'Jl. Pramuka No. 60, Depan Universitas Malahayati, Bandar Lampung',
+        businessAddress: fallbackAddress,
+        openingHoursText: fallbackHours,
       };
     }
+  }
+
+  private formatOpeningHoursText(
+    openingHours: Record<string, OpeningHoursEntry> | undefined,
+    fallback: string,
+  ): string {
+    if (!openingHours) {
+      return fallback;
+    }
+
+    const dayOrder: Array<[string, string]> = [
+      ['mon', 'Senin'],
+      ['tue', 'Selasa'],
+      ['wed', 'Rabu'],
+      ['thu', 'Kamis'],
+      ['fri', 'Jumat'],
+      ['sat', 'Sabtu'],
+      ['sun', 'Minggu'],
+    ];
+
+    const openEntries = dayOrder
+      .map(([key, label]) => ({ label, entry: openingHours[key] }))
+      .filter((item): item is { label: string; entry: OpeningHoursEntry } => Boolean(item.entry?.isOpen));
+
+    if (openEntries.length === 0) {
+      return fallback;
+    }
+
+    const first = openEntries[0]!.entry;
+    const sameSchedule = openEntries.every(
+      (item) => item.entry.open === first.open && item.entry.close === first.close,
+    );
+    if (sameSchedule) {
+      const range =
+        openEntries.length === 1
+          ? openEntries[0]!.label
+          : `${openEntries[0]!.label}–${openEntries[openEntries.length - 1]!.label}`;
+      return `${range}, ${first.open}–${first.close}`;
+    }
+
+    return openEntries.map((item) => `${item.label} ${item.entry.open}–${item.entry.close}`).join(', ');
   }
 }

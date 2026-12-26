@@ -8,6 +8,15 @@ describe('FonnteService', () => {
     find: vi.fn().mockResolvedValue({
       businessName: 'Achilla Laundry',
       businessAddress: 'Jl. Pramuka No. 60, Depan Universitas Malahayati, Bandar Lampung',
+      openingHours: {
+        mon: { open: '07:30', close: '21:00', isOpen: true },
+        tue: { open: '07:30', close: '21:00', isOpen: true },
+        wed: { open: '07:30', close: '21:00', isOpen: true },
+        thu: { open: '07:30', close: '21:00', isOpen: true },
+        fri: { open: '07:30', close: '21:00', isOpen: true },
+        sat: { open: '07:30', close: '21:00', isOpen: true },
+        sun: { open: '07:30', close: '21:00', isOpen: false },
+      },
     }),
   };
 
@@ -177,5 +186,26 @@ describe('FonnteService', () => {
     });
     expect(sendSpy.mock.calls[1][1]).toContain('ORD-100');
     expect(sendSpy.mock.calls[1][1]).toContain('Jl. Pramuka No. 60');
+    expect(sendSpy.mock.calls[1][1]).toContain('Senin–Sabtu, 07:30–21:00');
+  });
+
+  it('notifyOrderStatusChange COMPLETED ambil sendiri menyertakan alamat & jam buka outlet', async () => {
+    process.env.FONNTE_TOKEN = 'fonnte-secret-token';
+    const service = await createService();
+    const sendSpy = vi.spyOn(service, 'sendMessage').mockResolvedValue(true);
+
+    await service.notifyOrderStatusChange({
+      orderId: 'order-3',
+      orderCode: 'ORD-200',
+      customerName: 'Citra',
+      customerPhone: '081200002222',
+      serviceName: 'Reguler',
+      status: OrderStatus.COMPLETED,
+      deliveryAddress: null,
+    });
+
+    expect(sendSpy.mock.calls[0][1]).toContain('siap diambil');
+    expect(sendSpy.mock.calls[0][1]).toContain('Jl. Pramuka No. 60');
+    expect(sendSpy.mock.calls[0][1]).toContain('Senin–Sabtu, 07:30–21:00');
   });
 });

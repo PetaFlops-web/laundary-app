@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import {
   BookingStatus,
+  FulfillmentType,
   OrderStatus,
   PaymentStatus,
   ServiceUnit,
@@ -85,7 +86,10 @@ export class OrdersService {
       serviceId = booking.serviceId;
       userId = booking.userId;
       bookingId = booking.id;
-      deliveryAddress = deliveryAddress || booking.deliveryAddress || booking.user.defaultAddress;
+      deliveryAddress =
+        deliveryAddress ||
+        booking.deliveryAddress ||
+        (booking.fulfillmentType === FulfillmentType.DELIVERY ? booking.user.defaultAddress : null);
     } else {
       // Walk-in
       if (!dto.customerName?.trim() || !dto.customerPhone?.trim()) {
@@ -610,12 +614,13 @@ export class OrdersService {
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - settings.selfPickupReminderDays);
 
-    // Pesanan COMPLETED yang belum diantar (tetap di COMPLETED) dan
+    // Pesanan ambil sendiri (deliveryAddress: null) yang masih COMPLETED dan
     // completedAt sudah melewati batas hari — artinya belum diambil pelanggan.
     const orders = await this.prisma.order.findMany({
       where: {
         status: OrderStatus.COMPLETED,
         completedAt: { lte: cutoff },
+        deliveryAddress: null,
       },
       orderBy: { completedAt: 'asc' },
       include: ORDER_INCLUDE_BRIEF,

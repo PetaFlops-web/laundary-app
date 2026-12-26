@@ -64,6 +64,7 @@ export class DashboardService {
         where: {
           status: OrderStatus.COMPLETED,
           completedAt: { lte: selfPickupCutoff },
+          deliveryAddress: null,
         },
       }),
       this.prisma.conversation.count({

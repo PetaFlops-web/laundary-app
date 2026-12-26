@@ -1,6 +1,7 @@
 import { Test, type TestingModule } from '@nestjs/testing';
 import {
   BookingStatus,
+  FulfillmentType,
   OrderStatus,
   PaymentStatus,
   ServiceUnit,
@@ -141,6 +142,43 @@ describe('OrdersService', () => {
 
       expect(result.bookingId).toBe('book-1');
       expect(result.userId).toBe('user-1');
+    });
+
+    it('membuat pesanan dari booking SELF_PICKUP tanpa mengisi deliveryAddress dari defaultAddress', async () => {
+      prisma.booking.findUnique.mockResolvedValue({
+        id: 'book-self',
+        userId: 'user-1',
+        serviceId: 'svc-1',
+        status: BookingStatus.CONFIRMED,
+        fulfillmentType: FulfillmentType.SELF_PICKUP,
+        deliveryAddress: null,
+        service: mockService,
+        user: { name: 'Budi', phone: '0812', defaultAddress: 'Jl. B' },
+      });
+      const createMock = vi.fn().mockResolvedValue({
+        ...baseOrder,
+        bookingId: 'book-self',
+        userId: 'user-1',
+        deliveryAddress: null,
+        service: mockService,
+        user: { name: 'Budi', phone: '0812' },
+      });
+      prisma.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) => {
+        const tx = {
+          order: { create: createMock },
+          orderStatusLog: { create: vi.fn() },
+        };
+        return fn(tx);
+      });
+
+      const result = await service.create('admin-1', { bookingId: 'book-self' });
+
+      expect(createMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ deliveryAddress: null }),
+        }),
+      );
+      expect(result.deliveryAddress).toBeNull();
     });
 
     it('menolak booking yang bukan CONFIRMED', async () => {
@@ -327,6 +365,24 @@ describe('OrdersService', () => {
 
       await expect(service.getReminderLink('order-1')).rejects.toThrow(
         'hanya untuk pesanan berstatus AWAITING_PAYMENT',
+      );
+    });
+  });
+
+  describe('getSelfPickupReminders', () => {
+    it('hanya mencari pesanan COMPLETED ambil sendiri (deliveryAddress null)', async () => {
+      prisma.order.findMany.mockResolvedValue([]);
+      settingsService.find.mockResolvedValue({ ...settings, selfPickupReminderDays: 3 });
+
+      await service.getSelfPickupReminders();
+
+      expect(prisma.order.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            status: OrderStatus.COMPLETED,
+            deliveryAddress: null,
+          }),
+        }),
       );
     });
   });

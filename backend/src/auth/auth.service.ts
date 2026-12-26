@@ -204,7 +204,7 @@ export class AuthService {
     ]);
 
     // Kirim email tautan reset password via Sumopod SMTP (FR-06 / PRD §11 no. 2)
-    const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
+    const frontendUrl = (process.env.FRONTEND_URL || 'https://achila-laundary.web.id').replace(/\/+$/, '');
     const resetLink = `${frontendUrl}/reset-password?token=${rawToken}`;
     await this.mailService.sendPasswordResetEmail(user.email, resetLink);
 

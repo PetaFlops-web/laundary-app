@@ -35,6 +35,10 @@ export class EnvironmentVariables {
 
   @IsString()
   @IsOptional()
+  MIDTRANS_IS_PRODUCTION?: string;
+
+  @IsString()
+  @IsOptional()
   MIDTRANS_SNAP_URL?: string;
 
   @IsString()
