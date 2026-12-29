@@ -302,3 +302,10 @@ Demi keamanan produksi, [seed.ts](backend/prisma/seed.ts) dan [bootstrap-seed.se
 - **Nginx Rate Limiting**: Membatasi endpoint sensitif `/api/v1/auth/(login|register|forgot-password|reset-password)` (`10 req/menit`, burst `5`) dan `/api/` (`15 req/detik`, burst `30`).
 - **Verifikasi Webhook Midtrans**: Endpoint `POST /api/v1/payments/webhook` memvalidasi `signature_key` (`SHA512(order_id + status_code + gross_amount + ServerKey)`), mencocokkan nominal pembayaran, dan mencatat event agar pemrosesan bersifat idempoten.
 - **Security Headers & CORS**: Backend memakai `helmet()` dan whitelist `CORS_ORIGINS`; Nginx menambahkan `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, dan HSTS saat HTTPS aktif.
+
+---
+
+## 10. Lisensi
+
+Proyek ini dirilis di bawah lisensi **MIT** — lihat berkas [LICENSE](LICENSE) untuk detail selengkapnya.
+© 2026 Akbar Vabiansyah.
