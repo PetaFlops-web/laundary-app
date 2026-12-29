@@ -53,7 +53,7 @@ export class AdminPaymentsController {
   }
 
   @Post('orders/:id/mark-paid-cash')
-  @ApiOperation({ summary: 'Tandai pesanan walk-in terbayar tunai' })
+  @ApiOperation({ summary: 'Tandai pesanan walk-in terbayar tunai (admin)' })
   @ApiOkResponse({ type: PaymentResponseDto })
   markPaidCash(
     @CurrentUser() user: AuthUser,

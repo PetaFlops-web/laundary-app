@@ -63,6 +63,11 @@ export class EnvironmentVariables {
   @IsOptional()
   NODE_ENV?: string;
 
+  /** Aktifkan Swagger UI di /api/docs bahkan saat NODE_ENV=production (`true` untuk mengaktifkan) */
+  @IsString()
+  @IsOptional()
+  SWAGGER_ENABLED?: string;
+
   /** Daftar origin dipisah koma. Nama baku di `.env` adalah `CORS_ORIGINS`. */
   @IsString()
   @IsOptional()

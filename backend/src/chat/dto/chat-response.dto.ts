@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import type {
   Conversation,
   Message,
@@ -14,12 +15,34 @@ type MessageWithRelations = Message & {
   sender?: User | null;
 };
 
-export class ConversationResponseDto {
+export class ChatParticipantDto {
+  @ApiProperty()
   id!: string;
+
+  @ApiProperty()
+  name!: string;
+
+  @ApiProperty()
+  phone!: string;
+}
+
+export class ConversationResponseDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
   userId!: string;
+
+  @ApiProperty({ type: String, format: 'date-time' })
   lastMessageAt!: Date;
+
+  @ApiProperty({ type: String, format: 'date-time' })
   createdAt!: Date;
-  user?: { id: string; name: string; phone: string } | null;
+
+  @ApiPropertyOptional({ type: ChatParticipantDto, nullable: true })
+  user?: ChatParticipantDto | null;
+
+  @ApiPropertyOptional({ example: 0 })
   unreadCount?: number;
 
   static from(conv: ConversationWithRelations, unreadCount?: number): ConversationResponseDto {
@@ -37,13 +60,28 @@ export class ConversationResponseDto {
 }
 
 export class MessageResponseDto {
+  @ApiProperty()
   id!: string;
+
+  @ApiProperty()
   conversationId!: string;
+
+  @ApiProperty()
   senderId!: string;
+
+  @ApiProperty({ example: 'CUSTOMER' })
   senderRole!: string;
+
+  @ApiProperty({ type: String, nullable: true })
   orderId!: string | null;
+
+  @ApiProperty({ example: 'Halo admin, pesanan sudah bisa diambil?' })
   body!: string;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
   readAt!: Date | null;
+
+  @ApiProperty({ type: String, format: 'date-time' })
   createdAt!: Date;
 
   static from(msg: MessageWithRelations): MessageResponseDto {

@@ -41,7 +41,7 @@ export class AdminChatController {
   constructor(private readonly chatService: ChatService) {}
 
   @Get('conversations')
-  @ApiOperation({ summary: 'Daftar percakapan (FR-64)' })
+  @ApiOperation({ summary: 'Daftar percakapan pelanggan (admin)' })
   @ApiOkResponse({ type: ConversationResponseDto, isArray: true })
   getConversations(
     @Query() query: QueryMessagesDto,
@@ -50,7 +50,7 @@ export class AdminChatController {
   }
 
   @Get('conversations/:id/messages')
-  @ApiOperation({ summary: 'Riwayat pesan percakapan (FR-64)' })
+  @ApiOperation({ summary: 'Riwayat pesan percakapan (admin)' })
   @ApiOkResponse({ type: MessageResponseDto, isArray: true })
   getConversationMessages(
     @Param('id') id: string,
@@ -61,7 +61,7 @@ export class AdminChatController {
 
   @Post('conversations/:id/messages')
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Admin kirim pesan ke percakapan (FR-64)' })
+  @ApiOperation({ summary: 'Kirim pesan balasan ke percakapan (admin)' })
   @ApiCreatedResponse({ type: MessageResponseDto })
   sendMessage(
     @CurrentUser() user: AuthUser,
@@ -73,7 +73,7 @@ export class AdminChatController {
 
   @Post('conversations/:id/read')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Admin tandai pesan dibaca' })
+  @ApiOperation({ summary: 'Tandai pesan percakapan dibaca (admin)' })
   markRead(
     @Param('id') id: string,
     @Body() dto: MarkReadDto,

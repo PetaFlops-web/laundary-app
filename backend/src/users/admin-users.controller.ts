@@ -1,4 +1,10 @@
 import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import {
   CurrentUser,
@@ -11,12 +17,16 @@ import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
 import { UsersService } from './users.service.js';
 
+@ApiTags('Admin Users')
+@ApiBearerAuth()
 @Controller('admin/users')
 @Roles(Role.ADMIN)
 export class AdminUsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
+  @ApiOperation({ summary: 'Daftar semua pengguna (admin)' })
+  @ApiOkResponse({ type: UserResponseDto, isArray: true })
   findAll(
     @Query() query: QueryUsersDto,
   ): Promise<{ data: UserResponseDto[]; meta: PaginationMetaDto }> {
@@ -24,11 +34,15 @@ export class AdminUsersController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Detail pengguna berdasarkan ID (admin)' })
+  @ApiOkResponse({ type: UserResponseDto })
   findOne(@Param('id') id: string): Promise<UserResponseDto> {
     return this.usersService.findOne(id);
   }
 
   @Patch(':id/status')
+  @ApiOperation({ summary: 'Aktifkan atau nonaktifkan akun pengguna (admin)' })
+  @ApiOkResponse({ type: UserResponseDto })
   updateStatus(
     @Param('id') id: string,
     @Body() dto: UpdateUserStatusDto,

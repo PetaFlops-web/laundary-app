@@ -33,7 +33,7 @@ export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 
   @Get('me')
-  @ApiOperation({ summary: 'Percakapan saya (FR-61)' })
+  @ApiOperation({ summary: 'Percakapan saya' })
   @ApiOkResponse({ type: ConversationResponseDto })
   getMyConversation(
     @CurrentUser() user: AuthUser,
@@ -42,7 +42,7 @@ export class ChatController {
   }
 
   @Get('me/messages')
-  @ApiOperation({ summary: 'Riwayat pesan saya (FR-61)' })
+  @ApiOperation({ summary: 'Riwayat pesan saya' })
   @ApiOkResponse({ type: MessageResponseDto, isArray: true })
   getMyMessages(
     @CurrentUser() user: AuthUser,
@@ -53,7 +53,7 @@ export class ChatController {
 
   @Post('me/messages')
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Kirim pesan (REST fallback) (FR-63)' })
+  @ApiOperation({ summary: 'Kirim pesan ke admin (REST fallback)' })
   @ApiCreatedResponse({ type: MessageResponseDto })
   sendMessage(
     @CurrentUser() user: AuthUser,
@@ -64,7 +64,7 @@ export class ChatController {
 
   @Post('me/read')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Tandai pesan dibaca (FR-65)' })
+  @ApiOperation({ summary: 'Tandai pesan dibaca' })
   markRead(
     @CurrentUser() user: AuthUser,
     @Body() dto: MarkReadDto,

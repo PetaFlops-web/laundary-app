@@ -42,7 +42,7 @@ export class AdminOrdersController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Buat pesanan baru (dari booking atau walk-in)' })
+  @ApiOperation({ summary: 'Buat pesanan baru dari booking atau walk-in (admin)' })
   @ApiCreatedResponse({ type: OrderResponseDto })
   create(
     @CurrentUser() user: AuthUser,
@@ -61,14 +61,14 @@ export class AdminOrdersController {
   }
 
   @Get('reminders')
-  @ApiOperation({ summary: 'Pesanan menunggu pembayaran melewati batas pengingat' })
+  @ApiOperation({ summary: 'Daftar pesanan menunggu pembayaran melewati batas pengingat (admin)' })
   @ApiOkResponse({ type: OrderResponseDto, isArray: true })
   getReminders(): Promise<OrderResponseDto[]> {
     return this.ordersService.getReminders();
   }
 
   @Get('self-pickup-reminders')
-  @ApiOperation({ summary: 'Pesanan selesai belum diambil melewati batas hari' })
+  @ApiOperation({ summary: 'Daftar pesanan selesai ambil sendiri melewati batas pengingat (admin)' })
   @ApiOkResponse({ type: OrderResponseDto, isArray: true })
   getSelfPickupReminders(): Promise<OrderResponseDto[]> {
     return this.ordersService.getSelfPickupReminders();
@@ -82,19 +82,19 @@ export class AdminOrdersController {
   }
 
   @Get(':id/reminder-link')
-  @ApiOperation({ summary: 'Tautan WhatsApp pengingat pembayaran' })
+  @ApiOperation({ summary: 'Tautan WhatsApp pengingat pembayaran (admin)' })
   getReminderLink(@Param('id') id: string): Promise<{ link: string }> {
     return this.ordersService.getReminderLink(id);
   }
 
   @Get(':id/self-pickup-reminder-link')
-  @ApiOperation({ summary: 'Tautan WhatsApp pengingat ambil cucian' })
+  @ApiOperation({ summary: 'Tautan WhatsApp pengingat ambil cucian (admin)' })
   getSelfPickupReminderLink(@Param('id') id: string): Promise<{ link: string }> {
     return this.ordersService.getSelfPickupReminderLink(id);
   }
 
   @Patch(':id/weigh')
-  @ApiOperation({ summary: 'Catat berat cucian' })
+  @ApiOperation({ summary: 'Catat berat cucian (admin)' })
   @ApiOkResponse({ type: OrderResponseDto })
   weigh(
     @CurrentUser() user: AuthUser,
@@ -105,7 +105,7 @@ export class AdminOrdersController {
   }
 
   @Patch(':id/price')
-  @ApiOperation({ summary: 'Tetapkan harga final' })
+  @ApiOperation({ summary: 'Tetapkan harga final pesanan (admin)' })
   @ApiOkResponse({ type: OrderResponseDto })
   setPrice(
     @CurrentUser() user: AuthUser,
@@ -116,7 +116,7 @@ export class AdminOrdersController {
   }
 
   @Patch(':id/status')
-  @ApiOperation({ summary: 'Ubah status pesanan' })
+  @ApiOperation({ summary: 'Ubah status pesanan (admin)' })
   @ApiOkResponse({ type: OrderResponseDto })
   updateStatus(
     @CurrentUser() user: AuthUser,

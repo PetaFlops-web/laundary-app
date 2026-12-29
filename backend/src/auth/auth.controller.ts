@@ -5,6 +5,14 @@ import {
   HttpStatus,
   Post,
 } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
   CurrentUser,
@@ -24,6 +32,7 @@ import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 
+@ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -32,6 +41,8 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Registrasi akun pelanggan baru' })
+  @ApiCreatedResponse({ type: UserResponseDto })
   register(@Body() dto: RegisterDto): Promise<UserResponseDto> {
     return this.authService.register(dto);
   }
@@ -40,6 +51,8 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Masuk untuk mendapatkan JWT accessToken & refreshToken' })
+  @ApiOkResponse({ type: AuthResponseDto })
   login(@Body() dto: LoginDto): Promise<AuthResponseDto> {
     return this.authService.login(dto);
   }
@@ -47,18 +60,26 @@ export class AuthController {
   @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Perbarui accessToken menggunakan refreshToken' })
+  @ApiOkResponse({ type: AuthResponseDto })
   refresh(@Body() dto: RefreshTokenDto): Promise<AuthResponseDto> {
     return this.authService.refresh(dto);
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Keluar dan mencabut refreshToken' })
+  @ApiNoContentResponse({ description: 'Logout berhasil' })
   logout(@Body() dto: RefreshTokenDto): Promise<void> {
     return this.authService.logout(dto);
   }
 
   @Post('change-password')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Ubah kata sandi akun yang sedang login' })
+  @ApiNoContentResponse({ description: 'Kata sandi berhasil diperbarui' })
   changePassword(
     @CurrentUser() user: AuthUser,
     @Body() dto: ChangePasswordDto,
@@ -70,6 +91,8 @@ export class AuthController {
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Kirim tautan reset kata sandi ke email terdaftar' })
+  @ApiOkResponse({ type: ForgotPasswordResponseDto })
   forgotPassword(
     @Body() dto: ForgotPasswordDto,
   ): Promise<ForgotPasswordResponseDto> {
@@ -80,6 +103,8 @@ export class AuthController {
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('reset-password')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Tetapkan kata sandi baru dengan token reset dari email' })
+  @ApiNoContentResponse({ description: 'Kata sandi berhasil direset' })
   resetPassword(@Body() dto: ResetPasswordDto): Promise<void> {
     return this.authService.resetPassword(dto);
   }

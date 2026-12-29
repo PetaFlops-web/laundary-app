@@ -19,7 +19,7 @@ export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Ringkasan dashboard admin (FR-36)' })
+  @ApiOperation({ summary: 'Ringkasan dasbor operasional (admin)' })
   @ApiOkResponse({ type: DashboardResponseDto })
   getDashboard(@Query() query: QueryDashboardDto): Promise<DashboardResponseDto> {
     return this.dashboardService.getDashboard(query);

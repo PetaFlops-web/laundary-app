@@ -12,7 +12,7 @@ export class HealthController {
 
   @Get()
   @Public()
-  @ApiOperation({ summary: 'Health check (NFR-08)' })
+  @ApiOperation({ summary: 'Pemeriksaan status kesehatan server dan database' })
   @ApiOkResponse({
     schema: {
       type: 'object',

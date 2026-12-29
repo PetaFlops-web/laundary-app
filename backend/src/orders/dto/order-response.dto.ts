@@ -1,11 +1,12 @@
-import type {
-  Delivery,
-  Order,
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
   OrderStatus,
-  OrderStatusLog,
-  Payment,
-  Service,
-  User,
+  type Delivery,
+  type Order,
+  type OrderStatusLog,
+  type Payment,
+  type Service,
+  type User,
 } from '@prisma/client';
 
 type OrderWithRelations = Order & {
@@ -16,61 +17,190 @@ type OrderWithRelations = Order & {
   delivery?: Delivery | null;
 };
 
-export class OrderResponseDto {
+export class OrderServiceSummaryDto {
+  @ApiProperty()
   id!: string;
-  code!: string;
-  bookingId!: string | null;
-  userId!: string | null;
-  serviceId!: string;
-  customerName!: string;
-  customerPhone!: string;
-  deliveryAddress!: string | null;
-  status!: OrderStatus;
-  weightKg!: string | null;
-  suggestedPrice!: string | null;
-  totalPrice!: string | null;
-  priceNote!: string | null;
-  pickedUpAt!: Date;
-  weighedAt!: Date | null;
-  pricedAt!: Date | null;
+
+  @ApiProperty()
+  name!: string;
+
+  @ApiProperty()
+  type!: string;
+
+  @ApiProperty()
+  unit!: string;
+
+  @ApiProperty()
+  price!: string;
+}
+
+export class OrderUserSummaryDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
+  name!: string;
+
+  @ApiProperty()
+  phone!: string;
+}
+
+export class OrderStatusLogSummaryDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
+  status!: string;
+
+  @ApiProperty()
+  actor!: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  changedByUserId!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  note!: string | null;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  changedAt!: Date;
+}
+
+export class OrderPaymentSummaryDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
+  provider!: string;
+
+  @ApiProperty()
+  providerOrderId!: string;
+
+  @ApiProperty()
+  grossAmount!: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  method!: string | null;
+
+  @ApiProperty()
+  status!: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  paymentUrl!: string | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
   paidAt!: Date | null;
-  completedAt!: Date | null;
-  deliveredAt!: Date | null;
-  notes!: string | null;
+
+  @ApiProperty({ type: String, format: 'date-time' })
   createdAt!: Date;
+}
+
+export class OrderDeliverySummaryDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
+  address!: string;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  courierId?: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  courierName!: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  courierPhone?: string | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  dispatchedAt!: Date | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  deliveredAt!: Date | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  note!: string | null;
+}
+
+export class OrderResponseDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty({ example: 'ORD-6X2QAR' })
+  code!: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  bookingId!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  userId!: string | null;
+
+  @ApiProperty()
+  serviceId!: string;
+
+  @ApiProperty({ example: 'Budi Santoso' })
+  customerName!: string;
+
+  @ApiProperty({ example: '6281234567890' })
+  customerPhone!: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  deliveryAddress!: string | null;
+
+  @ApiProperty({ enum: OrderStatus, example: OrderStatus.AWAITING_PAYMENT })
+  status!: OrderStatus;
+
+  @ApiProperty({ type: String, nullable: true, example: '1.000' })
+  weightKg!: string | null;
+
+  @ApiProperty({ type: String, nullable: true, example: '5000' })
+  suggestedPrice!: string | null;
+
+  @ApiProperty({ type: String, nullable: true, example: '5000' })
+  totalPrice!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  priceNote!: string | null;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  pickedUpAt!: Date;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  weighedAt!: Date | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  pricedAt!: Date | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  paidAt!: Date | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  completedAt!: Date | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  deliveredAt!: Date | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  notes!: string | null;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  createdAt!: Date;
+
+  @ApiProperty({ type: String, format: 'date-time' })
   updatedAt!: Date;
 
-  service?: { id: string; name: string; type: string; unit: string; price: string } | null;
-  user?: { id: string; name: string; phone: string } | null;
-  statusLogs?: {
-    id: string;
-    status: string;
-    actor: string;
-    changedByUserId: string | null;
-    note: string | null;
-    changedAt: Date;
-  }[];
-  payments?: {
-    id: string;
-    provider: string;
-    providerOrderId: string;
-    grossAmount: string;
-    method: string | null;
-    status: string;
-    paymentUrl: string | null;
-    paidAt: Date | null;
-    createdAt: Date;
-  }[];
-  delivery?: {
-    id: string;
-    address: string;
-    courierId?: string | null;
-    courierName: string | null;
-    courierPhone?: string | null;
-    dispatchedAt: Date | null;
-    deliveredAt: Date | null;
-    note: string | null;
-  } | null;
+  @ApiPropertyOptional({ type: OrderServiceSummaryDto, nullable: true })
+  service?: OrderServiceSummaryDto | null;
+
+  @ApiPropertyOptional({ type: OrderUserSummaryDto, nullable: true })
+  user?: OrderUserSummaryDto | null;
+
+  @ApiPropertyOptional({ type: OrderStatusLogSummaryDto, isArray: true })
+  statusLogs?: OrderStatusLogSummaryDto[];
+
+  @ApiPropertyOptional({ type: OrderPaymentSummaryDto, isArray: true })
+  payments?: OrderPaymentSummaryDto[];
+
+  @ApiPropertyOptional({ type: OrderDeliverySummaryDto, nullable: true })
+  delivery?: OrderDeliverySummaryDto | null;
 
   static from(order: OrderWithRelations): OrderResponseDto {
     return {
