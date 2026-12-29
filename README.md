@@ -54,13 +54,13 @@ Aplikasi web full-stack untuk manajemen dan pemesanan layanan **Achilla Laundry*
 
 ```mermaid
 flowchart LR
-  Client["Browser / Mobile Client"] -->|HTTPS :443 / HTTP :80| Nginx["Nginx Reverse Proxy"]
-  Nginx -->|"/ (SPA Statis)"| FE["Frontend React + Vite"]
-  Nginx -->|"/api/* & /socket.io/*"| BE["Backend NestJS (:3000)"]
-  BE --> DB["PostgreSQL 17"]
-  BE -->|Snap API + Webhook SHA-512| Midtrans["Midtrans Payment Gateway"]
+  Client["Browser dan Mobile"] -->|HTTP dan HTTPS| Nginx["Nginx Reverse Proxy"]
+  Nginx -->|Halaman Web| FE["Frontend React dan Vite"]
+  Nginx -->|REST API dan WebSocket| BE["Backend NestJS"]
+  BE -->|Prisma ORM| DB["PostgreSQL 17"]
+  BE -->|Snap API dan Webhook| Midtrans["Midtrans Payment Gateway"]
   BE -->|REST API| Fonnte["Fonnte WhatsApp Gateway"]
-  BE -->|SMTP SSL :465| SMTP["SMTP Mail Server"]
+  BE -->|SMTP SSL| SMTP["SMTP Mail Server"]
 ```
 
 ### Siklus Status Pesanan
